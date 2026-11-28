@@ -21,10 +21,10 @@ a correlation estimate with recorded validity notes, never a CFD, FEM or measure
 ## Installation
 
 ```bash
-git clone https://github.com/FulongLi/AIPE-Thermal-Design.git
+git clone https://github.com/AIPE-Labs/AIPE-Thermal-Design.git
 cd AIPE-Thermal-Design
 pip install -e ".[dev]"      # Python >= 3.10; numpy >= 1.24, scipy >= 1.10, pytest, pyyaml
-python -m pytest             # 84 tests, about 45 s
+python -m pytest             # 85 tests, about 30 s
 ```
 
 ## Usage
@@ -66,6 +66,7 @@ print([(row["kind"], round(row["tj_max_C"], 1)) for row in table])   # liquid 63
 
 ## Documentation
 
+- [AGENTS.md](AGENTS.md) — entry point for AI agents and scripts: commands, JSON inputs, result schemas, exit status
 - [docs/models.md](docs/models.md) — correlations, validity ranges, network / electrothermal / cold-plate / screening models
 - [docs/validation.md](docs/validation.md) — test suite, regression against the recorded AIPE DAB runs, CI
 - [CHANGELOG.md](CHANGELOG.md) — 0.2.0 packaging; 1.0.0 corrections of the original script

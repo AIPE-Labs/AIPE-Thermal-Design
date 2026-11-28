@@ -6,7 +6,7 @@ domains: [power-electronics, thermal-management]
 description: "Analytical thermal design evaluation for power semiconductors and their cooling (SI units): plate-fin heat-sink correlation model (natural and forced convection, pressure drop and fan operating point, fin efficiency, spreading resistance, heat-load solve, seeded Pareto optimiser), steady-state shared-sink thermal networks with Foster/Cauer transient impedances, loss(Tj) <-> Tj electrothermal iteration, natural / forced-air / liquid cold-plate comparison with explicit review items, Stage A heat-sink geometry screening with junction-limit checks, and the AIPE 10 kW DAB case. No CFD, FEM or measured values."
 status: experimental
 maturity: prototype
-repository: https://github.com/FulongLi/AIPE-Thermal-Design
+repository: https://github.com/AIPE-Labs/AIPE-Thermal-Design
 license: CC-BY-4.0 AND MIT
 capabilities:
   - thermal-network-steady-state
@@ -26,7 +26,7 @@ inputs:
     description: "Stage A task: design-variable bounds (length, width, fin height/thickness/gap, base thickness, optional flow), materials, objectives (r_th, mass, fan_power_W, volume_m3, delta_T_K), seed and optimiser settings, junction limit."
   - name: engineering-state
     description: "Optional AIPE-Core Engineering State whose semiconductor losses, ambient temperature and limits are mapped to the device paths by the caller (AIPE-Workflows thermal adapter)."
-    schema: https://raw.githubusercontent.com/FulongLi/AIPE-Core/v0.1.0/schemas/engineering-state.schema.json
+    schema: https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.1.0/schemas/engineering-state.schema.json
 outputs:
   - name: cooling-comparison
     description: "aipe-thermal-cooling-comparison/0.1: ranked options with maximum junction temperature, sink and hottest-footprint resistances, mass, volume, auxiliary power, pressure drop, electrothermal convergence record, validity notes, warnings and qualitative review items."
@@ -73,6 +73,7 @@ validation:
     - "The DAB case uses stated placeholders (reference-design turn-off loss, same-family R_DS(on) temperature factor); device losses should come from the semiconductor database evaluator."
 documentation:
   - README.md
+  - AGENTS.md
   - docs/models.md
   - docs/validation.md
   - CHANGELOG.md

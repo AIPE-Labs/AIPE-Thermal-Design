@@ -4,7 +4,7 @@
 numbers recorded by earlier AIPE runs. No CFD, FEM or measured value backs any heat-sink, cold-plate or device
 temperature; Stage B (FEM/CFD) is flagged, not performed.
 
-## Test suite (`python -m pytest`, 84 tests, about 45 s)
+## Test suite (`python -m pytest`, 85 tests, about 30 to 45 s)
 
 | File | Tests | Origin | What it checks |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ temperature; Stage B (FEM/CFD) is flagged, not performed.
 | `tests/test_electrothermal.py` | 7 | migrated | two-point R_DS(on) models, switching-energy scaling, datasheet-default losses, convergence to the closed-form fixed point, runaway detection, shared-sink iteration, relaxation settings |
 | `tests/test_cooling.py` | 8 | migrated (sibling-locator test replaced by a bundled-model / deprecation-warning test) | bundled model and `HEATSINK_OPT_DIR` deprecation warning (no root `heatsink_model.py`), coolant table, option validation, three-option comparison with review items, electrothermal closure lowers losses, cold-plate physics details, option dict round trip, DAB loss estimates and TI cross-check |
 | `tests/test_screening.py` | 4 | migrated | non-dominated flagged candidates with junction checks, seed reproducibility, forced screening with the flow variable, task validation and round trip |
-| `tests/test_cli.py` | 8 | 4 migrated + 4 new | network / electrothermal / cooling-compare / heatsink-pareto / dab-case commands, error exit codes, `python -m aipe_thermal` with kelvin inputs and `--version`, console-script registration, unit-mix rejection, `heatsink-front` |
+| `tests/test_cli.py` | 9 | 4 migrated + 5 new | network / electrothermal / cooling-compare / heatsink-pareto / dab-case commands, error exit codes, `python -m aipe_thermal` with kelvin inputs and `--version`, console-script registration, unit-mix rejection, `heatsink-front`, missing-key message |
 | `tests/test_units.py` | 6 | new | conversions, Celsius-vs-kelvin plausibility, mapping reader (`_C` or `_K`, not both), flow hints (L/min, CFM), conventions applied by every dataclass |
 | `tests/test_regression_recorded.py` | 11 | new | see the table below |
 | `tests/test_manifest.py` | 4 | new | `aipe.yaml` identity, capabilities, evidence/documentation files, README version and licence statements |

@@ -21,7 +21,7 @@ def manifest() -> dict:
 def test_identity_and_required_keys(manifest):
     assert all(key in manifest for key in REQUIRED_KEYS)
     assert manifest["schema_version"] == "0.1.0" and manifest["id"] == "aipe.thermal-design" and manifest["type"] == "tool"
-    assert manifest["repository"] == "https://github.com/FulongLi/AIPE-Thermal-Design"
+    assert manifest["repository"] == "https://github.com/AIPE-Labs/AIPE-Thermal-Design"
     assert manifest["license"] == "CC-BY-4.0 AND MIT"
     ext = manifest["extensions"]["aipe.thermal-design"]
     assert ext["package"] == f"aipe-thermal {aipe_thermal.__version__}" and ext["python_package"] == "aipe_thermal"

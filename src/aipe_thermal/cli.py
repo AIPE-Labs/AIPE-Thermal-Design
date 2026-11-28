@@ -162,7 +162,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))
-    except (ValueError, KeyError, OSError, TypeError, ImportError, StopIteration) as exc:
+    except KeyError as exc:  # str(KeyError) is only the quoted key, which does not say what went wrong
+        parser.exit(1, f"error: missing required key {exc} in the input (see 'aipe-thermal --help' for the layouts)\n")
+    except StopIteration:
+        parser.exit(1, "error: 'transient.device' does not name one of the devices in the input\n")
+    except (ValueError, OSError, TypeError, ImportError) as exc:
         parser.exit(1, f"error: {exc}\n")
     return 1
 
