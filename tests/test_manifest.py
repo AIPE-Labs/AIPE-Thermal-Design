@@ -49,6 +49,6 @@ def test_evidence_and_documentation_paths_exist(manifest):
 def test_readme_states_the_package_version_and_the_licence():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"Version: {aipe_thermal.__version__}" in readme
-    assert "License: MIT" in readme and "CC BY" not in readme
+    assert "License: MIT" in readme and "LICENSES.md" not in readme
     assert (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
     assert "Developer: Fulong Li" in readme and "Status: Prototype" in readme
