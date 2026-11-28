@@ -20,6 +20,19 @@ and here, as required by CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/
 
 ## 0.2.0 -- 2026-10-21 (distribution `aipe-thermal`)
 
+Not yet tagged. The packaging below was merged on 2026-10-21; the *Release preparation* items were added afterwards,
+before the first tag. No model equation, result schema or numerical output changed in the release preparation.
+
+### Release preparation (2026-11)
+
+- Repository moved to the `AIPE-Labs` organisation: links in `README.md`, `pyproject.toml`, `aipe.yaml` and the CI
+  workflow updated; the Core schema reference in `aipe.yaml` uses the Core 0.1.0 identifier
+  (`https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.1.0/schemas/...`); the CI manifest job validates against
+  `AIPE-Labs/AIPE-Registry` and `AIPE-Labs/AIPE-Core` at `v0.1.0`.
+- `AGENTS.md`: entry point for agents (commands, JSON inputs with the example files, result schemas, exit status).
+- CLI: a missing input key is reported as `error: missing required key 'r_sa' ...` instead of `error: 'r_sa'`; an
+  unknown `transient.device` gets a message instead of an empty one. Exit codes unchanged.
+
 ### Structure
 
 - New installable package `aipe_thermal` (src layout, `pyproject.toml`, dependencies numpy >= 1.24 and scipy >= 1.10

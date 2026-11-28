@@ -120,3 +120,12 @@ def test_cli_heatsink_front_subcommand(tmp_path):
     assert cli.main(["heatsink-front", "--quick", "--json", str(out), "--no-plot", "--seed", "3"]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["n_points"] >= 1 and "Fulong Li" in data["attribution"]
+
+
+def test_missing_key_is_reported_by_name(tmp_path, capsys):
+    spec = tmp_path / "spec.json"
+    spec.write_text('{"sink": {"t_ambient_C": 40}, "devices": []}', encoding="utf-8")
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["network", "--input", str(spec)])
+    assert exit_info.value.code == 1
+    assert "missing required key 'r_sa'" in capsys.readouterr().err

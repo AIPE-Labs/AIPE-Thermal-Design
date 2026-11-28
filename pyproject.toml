@@ -35,8 +35,8 @@ plot = ["matplotlib>=3.7"]
 aipe-thermal = "aipe_thermal.cli:main"
 
 [project.urls]
-Repository = "https://github.com/FulongLi/AIPE-Thermal-Design"
-Changelog = "https://github.com/FulongLi/AIPE-Thermal-Design/blob/main/CHANGELOG.md"
+Repository = "https://github.com/AIPE-Labs/AIPE-Thermal-Design"
+Changelog = "https://github.com/AIPE-Labs/AIPE-Thermal-Design/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -57,11 +57,12 @@ jobs:
           path: thermal
       - uses: actions/checkout@v4
         with:
-          repository: FulongLi/AIPE-Registry
+          repository: AIPE-Labs/AIPE-Registry
           path: registry
       - uses: actions/checkout@v4
         with:
-          repository: FulongLi/AIPE-Core
+          repository: AIPE-Labs/AIPE-Core
+          ref: v0.1.0
           path: core
       - uses: actions/setup-python@v5
         with:
