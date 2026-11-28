@@ -48,7 +48,7 @@ before the tag. No model equation, result schema or numerical output changed in 
   re-exports every public name, so `import aipe_thermal.heatsink as hm` replaces the module that
   `pea.thermal._sibling.load_heatsink_model()` returned. `HS_main.py`'s logic moved to
   `aipe_thermal.heatsink.frontend` (also `aipe-thermal heatsink-front ...`).
-- Migrated from AIPE-Electrical-Design `pea/thermal` (commit 614ecd5, MIT): `network.py`, `electrothermal.py`,
+- Migrated from AIPE-Electrical-Design `pea/thermal` (commit e19baaf, formerly 614ecd5 before that repository's history was rewritten on 2026-11-28; MIT): `network.py`, `electrothermal.py`,
   `cooling.py`, `heatsink_optimisation.py` -> `screening.py`, `dab_case.py` -> `cases/dab_10kw.py`,
   `__main__.py` -> `cli.py`. Imports now point at the package; `_sibling.py` (sibling-checkout locator) is gone.
 - `aipe.yaml` capability manifest (`aipe.thermal-design`, validated with the AIPE-Registry validator), GitHub Actions
