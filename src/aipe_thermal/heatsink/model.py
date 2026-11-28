@@ -1,8 +1,8 @@
-# SPDX-License-Identifier: CC-BY-4.0
+# SPDX-License-Identifier: MIT
 """Plate-fin heat-sink models for natural and forced convection (SI units) -- ``aipe_thermal.heatsink.model``.
 
-Importable, corrected and documented refactor of ``HS_main.py`` (Dr. Fulong Li,
-licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The original
+Importable, corrected and documented refactor of the research script
+``HS_main.py`` ("Heat Sink Optimization" by Dr. Fulong Li). The original
 single-script formulation is retained verbatim in the ``legacy_*`` functions at
 the end of this module so that every correction can be regression-tested; see
 ``CHANGELOG.md`` for the file:line of each original defect.
@@ -55,9 +55,9 @@ from scipy.optimize import NonlinearConstraint, brentq, differential_evolution
 from aipe_thermal.units import validate_ambient_C
 
 __version__ = "1.0.0"
-__license__ = "CC BY 4.0"
+__license__ = "MIT"
 __attribution__ = (
-    "Derived from HS_main.py, 'Heat Sink Optimization' by Dr. Fulong Li, CC BY 4.0. "
+    "Derived from HS_main.py, 'Heat Sink Optimization' by Dr. Fulong Li (MIT since aipe-thermal 0.2.0). "
     "Changes: see CHANGELOG.md (model corrections, SI refactor, Pareto method, tests; packaged as aipe_thermal.heatsink in 0.2.0)."
 )
 

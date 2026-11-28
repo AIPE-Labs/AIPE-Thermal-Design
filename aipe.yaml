@@ -7,7 +7,7 @@ description: "Analytical thermal design evaluation for power semiconductors and 
 status: experimental
 maturity: prototype
 repository: https://github.com/AIPE-Labs/AIPE-Thermal-Design
-license: CC-BY-4.0 AND MIT
+license: MIT
 capabilities:
   - thermal-network-steady-state
   - thermal-network-transient-foster-cauer
@@ -77,7 +77,6 @@ documentation:
   - docs/models.md
   - docs/validation.md
   - CHANGELOG.md
-  - LICENSES.md
   - docs/legacy/heat_sink_optimization_summary.html
 extensions:
   aipe.thermal-design:
@@ -87,6 +86,5 @@ extensions:
     python: '>=3.10'
     result_schemas: [aipe-thermal-cooling-comparison/0.1, aipe-thermal-stage-a/0.1, aipe-dab-thermal-case/0.1, heatsink-pareto-front/1.0]
     heatsink_model_version: 1.0.0
-    licences: {heatsink_correlation_model: CC-BY-4.0, migrated_pea_thermal_modules: MIT, table: LICENSES.md}
     replaces: {pea.thermal: aipe_thermal, HeatSinkOptimisation/heatsink_model.py: aipe_thermal.heatsink}
     standalone_operation: {requires_aipe_core: false, requires_registry_service: false, requires_commercial_software: false, requires_network: false}

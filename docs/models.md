@@ -5,7 +5,7 @@ Celsius (`*_C`) for absolute temperatures (`*_K` accepted in JSON/dictionary inp
 analytical screening correlation with the stated validity range; every evaluation returns its `validity` notes and
 `warnings`. Nothing here is a CFD, FEM or measured result.
 
-## 1. Plate-fin heat-sink correlation model (`aipe_thermal.heatsink`, CC BY 4.0)
+## 1. Plate-fin heat-sink correlation model (`aipe_thermal.heatsink`)
 
 ![Heat sink geometry](heat_sink_geometry.png)
 
@@ -131,4 +131,4 @@ are rejected with the L/min / CFM conversion hint; all geometry must be positive
 ## Historic documentation
 
 `docs/legacy/heat_sink_optimization_summary.html` is the original mathematical summary of the research script
-(kept unchanged for attribution; its normalised equation and bounds refer to the pre-1.0.0 script).
+(kept unchanged as the record of the original work; its normalised equation and bounds refer to the pre-1.0.0 script).

@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 def test_heatsink_model_is_bundled_and_legacy_env_var_only_warns(monkeypatch):
     assert hm.PlateFinHeatSink is aipe_thermal.heatsink.model.PlateFinHeatSink
-    assert hm.__license__ == "CC BY 4.0" and "Fulong Li" in hm.__attribution__
+    assert hm.__license__ == "MIT" and "Fulong Li" in hm.__attribution__
     monkeypatch.delenv(_compat.LEGACY_ENV_VAR, raising=False)
     assert _compat.check_legacy_environment() is None
     monkeypatch.setenv(_compat.LEGACY_ENV_VAR, str(REPO_ROOT.parent / "HeatSinkOptimisation"))

@@ -3,7 +3,7 @@
 
 The air-side models (Elenbaas/Bar-Cohen natural convection, Teertstra-Yovanovich-
 Culham channel flow, pressure drop, fan operating point, fin efficiency, Lee et
-al. spreading) come from :mod:`aipe_thermal.heatsink`, the CC BY 4.0 correlation
+al. spreading) come from :mod:`aipe_thermal.heatsink`, the correlation
 model bundled in this package. The liquid cold plate uses the same fin, spreading
 and duct correlations (laminar Shah-London Nusselt, Gnielinski or Dittus-Boelter
 when turbulent) with coolant properties, coolant temperature rise, pressure drop

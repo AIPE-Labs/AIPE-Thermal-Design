@@ -8,7 +8,7 @@ fixed value / fan curve or a bounded design variable). Objectives: thermal
 resistance to the hottest footprint, mass, optionally fan power and volume.
 
 The optimiser (seeded differential evolution, weight sweep plus epsilon-
-constraint, non-dominated filter) is :mod:`aipe_thermal.heatsink` (CC BY 4.0 correlation model);
+constraint, non-dominated filter) is :mod:`aipe_thermal.heatsink`;
 this layer adds the device network (junction temperatures and feasibility
 against the design/absolute limits), merges the per-material fronts and flags
 the top candidates for Stage B FEM/CFD verification, which is not performed here.

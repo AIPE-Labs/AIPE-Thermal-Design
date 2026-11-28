@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: CC-BY-4.0
+# SPDX-License-Identifier: MIT
 """Single-material Pareto front from the command line -- the former ``HS_main.py`` interface.
 
-Original research script by Dr. Fulong Li (CC BY 4.0). The physics, the
+Original research script by Dr. Fulong Li. The physics, the
 optimiser and the JSON output live in :mod:`aipe_thermal.heatsink.model`; this
 module only parses arguments, runs ``optimise_pareto`` and prints or plots the
 result. It is reachable as ``aipe-thermal heatsink-front ...`` and through the
