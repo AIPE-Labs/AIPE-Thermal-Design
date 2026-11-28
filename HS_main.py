@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: CC-BY-4.0
-"""Thin wrapper kept for the documented ``python HS_main.py ...`` commands (Dr. Fulong Li, CC BY 4.0).
+# SPDX-License-Identifier: MIT
+"""Thin wrapper kept for the documented ``python HS_main.py ...`` commands (original script by Dr. Fulong Li).
 
 The implementation lives in :mod:`aipe_thermal.heatsink.frontend` (same options);
 ``aipe-thermal heatsink-front ...`` is the packaged equivalent. Requires

@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: CC-BY-4.0
-"""Plate-fin heat-sink correlation model (CC BY 4.0; original research by Fulong Li).
+# SPDX-License-Identifier: MIT
+"""Plate-fin heat-sink correlation model (original research by Fulong Li).
 
 This package is the authoritative home of the former stand-alone
 ``heatsink_model.py`` (model version ``__version__`` = 1.0.0, see

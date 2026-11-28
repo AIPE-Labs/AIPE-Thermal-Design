@@ -59,10 +59,8 @@ print([(row["kind"], round(row["tj_max_C"], 1)) for row in table])   # liquid 63
 - Status: Prototype
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
-- License: CC BY 4.0 for the heat-sink correlation model (`src/aipe_thermal/heatsink/`, `HS_main.py`; original
-  research by Dr. Fulong Li, attribution required) and MIT for the migrated network, electrothermal, cooling,
-  screening, case and CLI modules; per-file table in [LICENSES.md](LICENSES.md), texts in [LICENSE.md](LICENSE.md)
-  and [LICENSE-MIT.md](LICENSE-MIT.md).
+- License: MIT ([LICENSE](LICENSE)). The heat-sink correlation model derives from the research script
+  "Heat Sink Optimization" by Dr. Fulong Li, which was published under CC BY 4.0 until November 2026.
 
 ## Documentation
 
@@ -70,5 +68,5 @@ print([(row["kind"], round(row["tj_max_C"], 1)) for row in table])   # liquid 63
 - [docs/models.md](docs/models.md) — correlations, validity ranges, network / electrothermal / cold-plate / screening models
 - [docs/validation.md](docs/validation.md) — test suite, regression against the recorded AIPE DAB runs, CI
 - [CHANGELOG.md](CHANGELOG.md) — 0.2.0 packaging; 1.0.0 corrections of the original script
-- [LICENSES.md](LICENSES.md), [aipe.yaml](aipe.yaml) (capability manifest)
+- [aipe.yaml](aipe.yaml) — capability manifest
 - [docs/legacy/heat_sink_optimization_summary.html](docs/legacy/heat_sink_optimization_summary.html) — original mathematical summary (historic)

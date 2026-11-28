@@ -13,18 +13,25 @@ Two numbering schemes live in this repository, on purpose:
   records of the executed workflow reference it (`tool.version` / `model.version` = 1.0.0) and the model physics did
   not change in 0.2.0.
 
-Licensing: the heat-sink correlation model is CC BY 4.0 (original work `HS_main.py` by Dr. Fulong Li, archived commit
-f9ae29a); the modules migrated from AIPE-Electrical-Design are MIT. See `LICENSES.md` for the per-file table.
-Attribution to the original author is retained in `README.md`, `aipe_thermal.heatsink.__attribution__`, `LICENSES.md`
-and here, as required by CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Licensing: everything in this repository is MIT from the first tagged release (`v0.2.0`) on. The heat-sink
+correlation model derives from the research script `HS_main.py` ("Heat Sink Optimization" by Dr. Fulong Li, archived
+commit f9ae29a), which the author published under CC BY 4.0 from November 2025; revisions of this repository before
+the relicensing commit remain available under the terms they were published with.
 
-## 0.2.0 -- 2026-10-21 (distribution `aipe-thermal`)
+## 0.2.0 -- 2026-11-28 (distribution `aipe-thermal`)
 
-Not yet tagged. The packaging below was merged on 2026-10-21; the *Release preparation* items were added afterwards,
-before the first tag. No model equation, result schema or numerical output changed in the release preparation.
+First tagged release (`v0.2.0`). The packaging below was merged on 2026-10-21; the *Release preparation* items were added afterwards,
+before the tag. No model equation, result schema or numerical output changed in the release preparation.
 
 ### Release preparation (2026-11)
 
+- **Licence: MIT for the whole repository** (was `CC-BY-4.0 AND MIT`). The copyright holder of the CC BY 4.0 material
+  (the original script and its October 2026 refactor, both committed from the owner's own accounts) relicensed it so
+  that all AIPE code carries one licence. `LICENSE` holds the MIT text; `LICENSE.md` (CC BY 4.0 text), `LICENSE-MIT.md`
+  and the per-file table `LICENSES.md` are gone; every SPDX header reads `MIT`; `pyproject.toml` and `aipe.yaml`
+  declare `MIT`. `aipe_thermal.heatsink.__license__` is `"MIT"` and `__attribution__` (copied into every
+  `heatsink-pareto-front/1.0` record) no longer names CC BY 4.0; it still credits the original work. This string is
+  the only output that changed.
 - Repository moved to the `AIPE-Labs` organisation: links in `README.md`, `pyproject.toml`, `aipe.yaml` and the CI
   workflow updated; the Core schema reference in `aipe.yaml` uses the Core 0.1.0 identifier
   (`https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.1.0/schemas/...`); the CI manifest job validates against
@@ -45,7 +52,7 @@ before the first tag. No model equation, result schema or numerical output chang
   `cooling.py`, `heatsink_optimisation.py` -> `screening.py`, `dab_case.py` -> `cases/dab_10kw.py`,
   `__main__.py` -> `cli.py`. Imports now point at the package; `_sibling.py` (sibling-checkout locator) is gone.
 - `aipe.yaml` capability manifest (`aipe.thermal-design`, validated with the AIPE-Registry validator), GitHub Actions
-  (pytest on Python 3.10 / 3.11 / 3.12, documented commands, manifest validation), `LICENSES.md`, `LICENSE-MIT.md`,
+  (pytest on Python 3.10 / 3.11 / 3.12, documented commands, manifest validation),
   `docs/models.md`, `docs/validation.md`, `examples/dab_10kw_cooling.py` and CLI inputs under `examples/dab-10kw/`.
 - The historic documentation moved to `docs/legacy/heat_sink_optimization_summary.html` and
   `docs/heat_sink_geometry.png`; the tracked `.idea/` IDE files were removed (already in `.gitignore`).

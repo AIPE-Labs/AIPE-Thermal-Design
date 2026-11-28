@@ -8,8 +8,8 @@ dynamic = ["version"]
 description = "Thermal design evaluation for power semiconductors: plate-fin heat-sink correlations, shared-sink thermal networks, electrothermal iteration, cooling-concept comparison and Stage A Pareto screening (SI units, analytical)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = "CC-BY-4.0 AND MIT"
-license-files = ["LICENSE.md", "LICENSE-MIT.md", "LICENSES.md"]
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Fulong Li"}]
 keywords = ["power electronics", "thermal design", "heat sink", "plate fin", "natural convection", "forced convection",
             "cold plate", "thermal network", "electrothermal", "Pareto optimisation"]
