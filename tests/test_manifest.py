@@ -31,7 +31,8 @@ def test_identity_and_required_keys(manifest):
 
 def test_capabilities_cover_the_required_areas(manifest):
     caps = set(manifest["capabilities"])
-    assert {"thermal-network-steady-state", "thermal-network-transient-foster-cauer", "electrothermal-iteration",
+    assert {"thermal-system-evaluation", "junction-temperature-ripple", "operating-set-thermal-evaluation",
+            "thermal-network-steady-state", "thermal-network-transient-foster-cauer", "electrothermal-iteration",
             "cooling-concept-comparison", "heatsink-correlation-model", "heatsink-pareto-optimisation",
             "heatsink-stage-a-screening", "thermal-design-constraints"} <= caps
     for tool in manifest["tools"]:
@@ -52,3 +53,26 @@ def test_readme_states_the_package_version_and_the_licence():
     assert "License: MIT" in readme and "LICENSES.md" not in readme
     assert (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
     assert "Developer: Fulong Li" in readme and "Status: Prototype" in readme
+
+
+def test_readme_and_agents_snippets_run_as_written():
+    import json
+    import re
+
+    from aipe_thermal import system as sy
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    exec(re.search(r"```python\n(.*?)```", readme, re.S).group(1), {})
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    spec = json.loads(re.search(r"```json\n(.*?)```", agents, re.S).group(1))
+    assert sy.evaluate_from_dict(spec)["summary"]["tj_max_peak_C"] > sy.evaluate_from_dict(spec)["summary"]["tj_max_mean_C"]
+    import os
+
+    cwd = os.getcwd()
+    os.chdir(ROOT)  # the AGENTS.md Python example uses a path relative to the repository root
+    try:
+        exec(re.search(r"```python\n(.*?)```", agents, re.S).group(1), {})
+    finally:
+        os.chdir(cwd)
+    for command in re.findall(r"^aipe-thermal (\S+)", readme, re.M):
+        assert f"`{command}" in agents or f"aipe-thermal {command}" in agents, command

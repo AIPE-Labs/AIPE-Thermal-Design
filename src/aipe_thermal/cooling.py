@@ -300,6 +300,43 @@ def review_items(kind: str) -> list[dict[str, str]]:
 
 # ------------------------------------------------------------- evaluation
 
+ADVISORY_WARNING_PREFIXES = ("external loop",)
+"""Warnings that state what is not modelled; every other warning says a correlation is used outside its stated range."""
+
+COST_NOTE = "not modelled: aipe_thermal has no cost model; an optimiser must take cost from elsewhere"
+
+
+def validity_report(validity: Sequence[str], warnings: Sequence[str]) -> dict[str, Any]:
+    """Whether an evaluation stayed inside the stated ranges of the correlations it used.
+
+    ``statements`` are the correlations and their ranges; ``out_of_range`` the warnings that
+    say a range or an assumption was left; ``notes`` the advisory warnings.
+    """
+    out_of_range = [w for w in warnings if not w.startswith(ADVISORY_WARNING_PREFIXES)]
+    return {"inside_stated_ranges": not out_of_range, "assessed": True, "statements": list(validity),
+            "out_of_range": out_of_range, "notes": [w for w in warnings if w.startswith(ADVISORY_WARNING_PREFIXES)]}
+
+
+def optimiser_outputs(kind: str, thermal_resistance: float | None, sink_to_fluid: float | None, volume_m3: float | None,
+                      mass_kg: float | None, pressure_drop_Pa: float | None, fan_or_pump_power_W: float | None,
+                      volumetric_flow: float | None) -> dict[str, Any]:
+    """The quantities an optimiser trades off, under the same names and units for every cooling option.
+
+    ``thermal_resistance_K_per_W`` is hottest base spot to fluid divided by the total power (it
+    includes spreading); ``sink_to_fluid_K_per_W`` excludes spreading. A quantity the model does
+    not have is ``None`` with a note, never left out.
+    """
+    notes = {}
+    if pressure_drop_Pa is None:
+        notes["pressure_drop_Pa"] = ("not applicable: buoyancy-driven flow" if kind == "natural"
+                                     else "not modelled for a fixed sink resistance" if kind == "fixed" else "not available")
+    if kind == "fixed":
+        notes.update({"volume_m3": "not modelled for a fixed sink resistance", "mass_kg": "not modelled for a fixed sink resistance",
+                      "fan_or_pump_power_W": "not modelled for a fixed sink resistance"})
+    return {"thermal_resistance_K_per_W": thermal_resistance, "sink_to_fluid_K_per_W": sink_to_fluid, "volume_m3": volume_m3,
+            "mass_kg": mass_kg, "pressure_drop_Pa": pressure_drop_Pa, "fan_or_pump_power_W": fan_or_pump_power_W,
+            "volumetric_flow_m3_per_s": volumetric_flow, "cost": None, "cost_note": COST_NOTE, "notes": notes}
+
 
 @dataclass
 class CoolingResult:
@@ -327,8 +364,15 @@ class CoolingResult:
     all_within_design_limit: bool
     all_within_absolute_limit: bool
 
+    def optimiser_outputs(self) -> dict[str, Any]:
+        return optimiser_outputs(self.kind, self.r_hottest_total, self.r_sink_to_fluid, self.volume_m3, self.mass_kg,
+                                 self.pressure_drop_Pa, self.auxiliary_power_W, self.volumetric_flow)
+
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        d["optimiser_outputs"] = self.optimiser_outputs()
+        d["validity_report"] = validity_report(self.validity, self.warnings)
+        return d
 
 
 class _OptionEvaluator:
@@ -540,4 +584,5 @@ def compare_cooling_options(devices: Sequence[CoolingDevice], options: Sequence[
 
 __all__ = ["CoolingDevice", "PlateFinGeometry", "NaturalConvectionOption", "ForcedAirOption", "CoolantProperties",
            "coolant_properties", "LiquidColdPlateOption", "option_from_dict", "option_to_dict", "review_items",
-           "CoolingResult", "evaluate_option", "compare_cooling_options", "REVIEW_ITEMS"]
+           "CoolingResult", "evaluate_option", "compare_cooling_options", "REVIEW_ITEMS", "optimiser_outputs", "validity_report",
+           "ADVISORY_WARNING_PREFIXES", "COST_NOTE"]

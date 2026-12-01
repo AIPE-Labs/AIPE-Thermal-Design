@@ -3,6 +3,11 @@
 
 Modules:
 
+- ``aipe_thermal.system`` -- the topology-independent entry point: switch positions with
+  paralleled devices on shared sinks, mean temperatures, junction-temperature ripple over
+  the repetition period, sets of operating points.
+- ``aipe_thermal.stress`` -- positions and losses from an AIPE-Core Component Stress document
+  (optional dependency ``aipe-core``; not imported by the package).
 - ``aipe_thermal.heatsink`` -- plate-fin heat-sink correlation model: natural
   (Elenbaas / Bar-Cohen-Rohsenow) and forced (Teertstra-Yovanovich-Culham,
   Gnielinski) convection, pressure drop and fan operating point, fin efficiency,
@@ -16,7 +21,7 @@ Modules:
   plate comparison for devices sharing one sink.
 - ``aipe_thermal.screening`` -- Stage A analytical Pareto screening of plate-fin
   geometries with junction checks and FEM-verification flags.
-- ``aipe_thermal.cases.dab_10kw`` -- the AIPE 10 kW DAB case study.
+- ``aipe_thermal.cases.dab_10kw``, ``aipe_thermal.cases.inverter_100kw`` -- worked cases.
 - ``aipe_thermal.units`` -- unit conventions and input validation.
 - ``aipe-thermal`` / ``python -m aipe_thermal`` -- JSON command-line interface.
 
@@ -29,6 +34,6 @@ from __future__ import annotations
 from aipe_thermal._version import __version__
 from aipe_thermal import electrothermal, network, units  # noqa: E402  (standard library only)
 from aipe_thermal import heatsink  # noqa: E402  (numpy + scipy)
-from aipe_thermal import cooling, screening  # noqa: E402
+from aipe_thermal import cooling, screening, system  # noqa: E402
 
-__all__ = ["__version__", "cooling", "electrothermal", "heatsink", "network", "screening", "units"]
+__all__ = ["__version__", "cooling", "electrothermal", "heatsink", "network", "screening", "system", "units"]

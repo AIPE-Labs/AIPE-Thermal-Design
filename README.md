@@ -1,70 +1,80 @@
 # AIPE — Thermal Design
 
-`aipe_thermal` evaluates the cooling of power semiconductors with analytical models in SI units: a corrected plate-fin
-heat-sink correlation model, shared-sink thermal networks with Foster/Cauer transients, an electrothermal
-loss-temperature loop, a natural / forced-air / liquid cold-plate comparison and Stage A heat-sink screening. It is
-the thermal tool of the AIPE ecosystem, used by AIPE-Workflows for the 10 kW DAB converter, replacing the former
-`pea.thermal` modules of AIPE-Electrical-Design and the loose `heatsink_model.py` of this repository. Every result is
-a correlation estimate with recorded validity notes, never a CFD, FEM or measured value.
+`aipe_thermal` computes junction, case and sink temperatures of power semiconductors and sizes their cooling with
+analytical models in SI units. It is the thermal tool of the AIPE (AI for Power Engineering) ecosystem. It does not
+know converter topologies: the input is a list of switch positions, the loss of each device (a value, a function of
+junction temperature, or a profile over the repetition period) and the heat sink or cold plate each position sits on.
+Every result is a correlation estimate with its validity recorded, never a CFD, FEM or measured value.
 
 ## Features
 
-- Plate-fin heat-sink model: Bar-Cohen-Rohsenow natural convection, Teertstra-Yovanovich-Culham / Gnielinski channel
-  flow, pressure drop with fan-curve operating point, fin efficiency, Lee-Song-Au-Moran spreading, heat-load solve.
-- Seeded Pareto optimisation (weight sweep and epsilon-constraint) of resistance, mass, fan power and volume.
-- Shared-sink networks with junction margins, exact Foster-to-Cauer conversion and transient junction temperatures.
-- Electrothermal iteration with pluggable loss models and runaway detection.
-- Cooling-concept comparison (quantitative outputs, qualitative review items) and Stage A screening with junction
-  checks and FEM-verification flags.
-- Explicit units (degrees Celsius vs kelvin, flows in m^3/s) validated on every input; JSON command line.
+- **System evaluation** (`aipe-thermal system`, `aipe_thermal.system`): any number of switch positions, paralleled
+  devices and shared sinks; mean temperatures from the shared-sink network with the electrothermal loop closed;
+  junction-temperature ripple over the repetition period from a loss profile and a Foster or Cauer impedance; sets of
+  operating points, sized on the worst and averaged by weight.
+- **Cooling options**: natural convection and forced air on plate-fin heat sinks (fan-curve operating point, pressure
+  drop, fin efficiency, spreading) and a liquid cold plate; the same optimiser outputs for each (thermal resistance,
+  volume, mass, pressure drop, fan or pump power; cost is reported as not modelled).
+- **Heat-sink optimisation**: seeded Pareto front of resistance, mass, fan power and volume, and Stage A screening
+  with junction checks.
+- **Validity**: every result says whether the correlations stayed inside their stated ranges.
+- **AIPE-Core 0.2 Component Stress** in (`aipe_thermal.stress`): positions, groups and loss profiles straight from a
+  stress document or a stress set.
+- Worked cases: 10 kW dual active bridge (recorded numbers reproduced) and 100 kW three-phase inverter (placeholder
+  devices; shows the 50 Hz ripple the steady-state model misses).
 
 ## Installation
 
 ```bash
-git clone https://github.com/AIPE-Labs/AIPE-Thermal-Design.git
-cd AIPE-Thermal-Design
-pip install -e ".[dev]"      # Python >= 3.10; numpy >= 1.24, scipy >= 1.10, pytest, pyyaml
-python -m pytest             # 85 tests, about 30 s
+pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.0"
+# or, to work on it:
+git clone https://github.com/AIPE-Labs/AIPE-Thermal-Design.git && cd AIPE-Thermal-Design
+pip install -e ".[dev]"      # Python >= 3.10; numpy, scipy; dev adds pytest, pyyaml and aipe-core 0.2.0
+python -m pytest             # 107 tests, about 40 s
 ```
+
+The `core` extra (AIPE-Core 0.2.0) is needed only for `aipe_thermal.stress` and the inverter case.
 
 ## Usage
 
 ```bash
+aipe-thermal system --input examples/system/inverter-100kw.json      # positions + loss profiles -> Tj mean, peak, ripple
+aipe-thermal system --input examples/system/dab-10kw-set.json        # two operating points: sizing member, weighted means
 aipe-thermal cooling-compare --input examples/dab-10kw/cooling-compare-secondary.json --no-electrothermal
 aipe-thermal heatsink-pareto --input examples/dab-10kw/stage-a-forced-secondary.json --output stage-a.json
 aipe-thermal network --input examples/dab-10kw/network-ti-reference.json
 aipe-thermal electrothermal --input examples/dab-10kw/electrothermal-primary-ti-reference.json
-aipe-thermal dab-case --quick --output out/             # the AIPE 10 kW DAB case
-python examples/dab_10kw_cooling.py --quick             # API example: comparison + Stage A screening
+aipe-thermal inverter-case --output out/                              # 100 kW inverter, placeholder devices
+aipe-thermal dab-case --quick --output out/                           # 10 kW DAB case
 ```
 
 ```python
-import aipe_thermal.heatsink as hm
-from aipe_thermal import cooling as cl
-from aipe_thermal.cases import dab_10kw as dc
+from aipe_thermal import network as net, system as sy
 
-sink = hm.PlateFinHeatSink(0.1, 0.1, 0.05, 0.002, 0.006, 0.005, "Cu-C11000")
-perf = hm.evaluate(sink, hm.OperatingPoint(t_ambient_C=25.0, cooling="natural", delta_T_K=40.0))
-print(round(perf.r_total, 6), round(perf.mass_kg, 6))        # 1.426012 K/W, 1.6092 kg
-
-devices = [cl.CoolingDevice(f"S{i}", 17.446227, 0.45758, 0.1, 3.2e-4, tj_max_C=175, tj_design_C=125) for i in range(4)]
-table = cl.compare_cooling_options(devices, dc.cooling_options(), 40.0, electrothermal=False)["summary_table"]
-print([(row["kind"], round(row["tj_max_C"], 1)) for row in table])   # liquid 63.0, forced 64.3, natural 79.2 degC
+profile = sy.LossProfile(period_s=0.02, power_W=(120.0, 150.0, 60.0, 0.0, 0.0, 0.0, 0.0, 30.0))   # one device, 50 Hz
+zth = net.FosterNetwork.from_pairs([(0.06, 0.005), (0.14, 0.03), (0.05, 0.2)])                     # (K/W, s)
+position = sy.SwitchPosition("switch.a-high", sink="plate", loss=sy.DeviceLoss.from_profile(profile),
+                             r_jc=0.25, r_cs=0.05, n_parallel=2, tj_max_C=175, tj_design_C=150, zth_jc=zth)
+result = sy.evaluate_system([position], {"plate": net.SharedHeatSink(r_sa=0.05, t_ambient_C=50)}, t_ambient_C=50)
+device = result["sinks"]["plate"]["devices"][0]
+print(device["t_j_C"], device["ripple"]["tj_peak_C"], device["ripple"]["ripple_peak_to_peak_K"])
 ```
 
 ## Project Information
 
-- Version: 0.2.0 (heat-sink correlation model 1.0.0, see CHANGELOG.md)
+- Version: 0.3.0 (heat-sink correlation model 1.0.0, see CHANGELOG.md)
 - Status: Prototype
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
+- Repository: https://github.com/AIPE-Labs/AIPE-Thermal-Design
 - License: MIT ([LICENSE](LICENSE)). The heat-sink correlation model derives from the research script
   "Heat Sink Optimization" by Dr. Fulong Li, which was published under CC BY 4.0 until November 2026.
 
 ## Documentation
 
 - [AGENTS.md](AGENTS.md) — entry point for AI agents and scripts: commands, JSON inputs, result schemas, exit status
-- [docs/models.md](docs/models.md) — correlations, validity ranges, network / electrothermal / cold-plate / screening models
-- [docs/validation.md](docs/validation.md) — test suite, regression against the recorded AIPE DAB runs, CI
-- [CHANGELOG.md](CHANGELOG.md) — 0.2.0 packaging; 1.0.0 corrections of the original script
+- [docs/models.md](docs/models.md) — every model: correlations and ranges, network, electrothermal loop, system evaluation and ripple, cases
+- [docs/validation.md](docs/validation.md) — what the tests establish, regression against the recorded AIPE runs, CI and release
+- [docs/high-power.md](docs/high-power.md) — what a 100 kW liquid-cooled module design needs that the models do not have
+- [CHANGELOG.md](CHANGELOG.md) — release notes
 - [aipe.yaml](aipe.yaml) — capability manifest

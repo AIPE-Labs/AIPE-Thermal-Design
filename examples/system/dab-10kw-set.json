@@ -1,0 +1,429 @@
+{
+ "_comment": "10 kW DAB at two operating points (AIPE-Core 0.2.0 stress set: rated 30 % and half load 70 % of the time), each bridge on its own forced-air heat sink. Loss of each device as a table over junction temperature (R_DS(on)(Tj) i^2 from the stress document plus the 6.75 W turn-off placeholder of aipe_thermal.cases.dab_10kw). Run: aipe-thermal system --input examples/system/dab-10kw-set.json. The set is sized on member.rated.",
+ "t_ambient_C": 40.0,
+ "weight_basis": "time",
+ "cooling": {
+  "primary-bridge": {
+   "geometry": {
+    "length": 0.1,
+    "width": 0.1,
+    "fin_height": 0.04,
+    "fin_thickness": 0.0015,
+    "fin_gap": 0.003,
+    "base_thickness": 0.006,
+    "material": "Al-6063-T5"
+   },
+   "name": "forced-air-Al-100x100x46-2-fans",
+   "fan_curve": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     0.005,
+     35.0
+    ],
+    [
+     0.009,
+     15.0
+    ],
+    [
+     0.011,
+     0.0
+    ]
+   ],
+   "n_fans": 2,
+   "fan_efficiency": 0.25,
+   "fan_volume_m3_each": 5.4e-05,
+   "fan_mass_kg_each": 0.03,
+   "kind": "forced"
+  },
+  "secondary-bridge": {
+   "geometry": {
+    "length": 0.1,
+    "width": 0.1,
+    "fin_height": 0.04,
+    "fin_thickness": 0.0015,
+    "fin_gap": 0.003,
+    "base_thickness": 0.006,
+    "material": "Al-6063-T5"
+   },
+   "name": "forced-air-Al-100x100x46-2-fans",
+   "fan_curve": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     0.005,
+     35.0
+    ],
+    [
+     0.009,
+     15.0
+    ],
+    [
+     0.011,
+     0.0
+    ]
+   ],
+   "n_fans": 2,
+   "fan_efficiency": 0.25,
+   "fan_volume_m3_each": 5.4e-05,
+   "fan_mass_kg_each": 0.03,
+   "kind": "forced"
+  }
+ },
+ "members": [
+  {
+   "id": "member.rated",
+   "role": "rated",
+   "weight": 0.3,
+   "positions": [
+    {
+     "id": "switch.s1",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 13.765306
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 18.67602
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s2",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 13.765306
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 18.67602
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s3",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 13.765306
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 18.67602
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s4",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 13.765306
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 18.67602
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s5",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 17.97449
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 25.831633
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s6",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 17.97449
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 25.831633
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s7",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 17.97449
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 25.831633
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s8",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 17.97449
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 25.831633
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "member.half-load",
+   "role": "partial_load",
+   "weight": 0.7,
+   "positions": [
+    {
+     "id": "switch.s1",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 8.337083
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 9.448041
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s2",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 8.337083
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 9.448041
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s3",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 8.337083
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 9.448041
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s4",
+     "sink": "primary-bridge",
+     "r_jc": 1.1,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 8.337083
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 9.448041
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s5",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 9.289333
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 11.066866
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s6",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 9.289333
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 11.066866
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s7",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 9.289333
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 11.066866
+       }
+      ]
+     }
+    },
+    {
+     "id": "switch.s8",
+     "sink": "secondary-bridge",
+     "r_jc": 0.48,
+     "r_cs": 0.1,
+     "footprint_area_m2": 0.00032,
+     "tj_max_C": 175.0,
+     "tj_design_C": 125.0,
+     "loss": {
+      "power_W_at_tj": [
+       {
+        "tj_C": 25.0,
+        "power_W": 9.289333
+       },
+       {
+        "tj_C": 175.0,
+        "power_W": 11.066866
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Command line for aipe_thermal (JSON in, JSON out). ``python -m aipe_thermal`` is the same interface.
 
+    aipe-thermal system --input spec.json [--output out.json] [--traces]
     aipe-thermal dab-case [--quick] [--output DIR]
+    aipe-thermal inverter-case [--document component-stress.json] [--output DIR]
     aipe-thermal cooling-compare --input spec.json [--output out.json] [--no-electrothermal]
     aipe-thermal heatsink-pareto --input task.json [--output out.json]
     aipe-thermal network --input spec.json [--output out.json]
@@ -11,6 +13,14 @@
 Input layouts (all SI; every absolute temperature may be given as ``<name>_C`` (degrees Celsius) or ``<name>_K``
 (kelvin), flows are m^3/s, lengths m, areas m^2):
 
+system:          {"t_ambient_C": 40, "cooling": {"<sink id>": {"kind": "natural"|"forced"|"liquid", ...} | {"kind": "fixed", "r_sa": K/W}},
+                  "positions": [{"id", "sink", "n_parallel", "r_jc", "r_cs", "footprint_area_m2", "tj_max_C", "tj_design_C",
+                                 "zth_jc": {"type": "foster", "stages": [{"resistance", "time_constant"}]},
+                                 "loss": {"power_W": W} | {"power_W_at_tj": [{"tj_C", "power_W"}]}
+                                       | {"profile": {"period_s", "power_W": [...]}} | {"profile_at_tj": {"period_s", "rows": [{"tj_C", "power_W": [...]}]}}}],
+                  "heat_loads": [{"id", "sink", "power_W", "footprint_area_m2"}]}
+                 losses are those of ONE device of the position; give "members": [{"id", "role", "weight", "positions": [...]}]
+                 instead of "positions" to evaluate a set of operating points (sized on the worst, weighted means reported)
 cooling-compare: {"t_ambient_C": 40, "devices": [{"name", "power_W", "r_jc", "r_cs", "footprint_area_m2", "tj_max_C", "tj_design_C"}],
                   "options": [{"kind": "natural"|"forced"|"liquid", ...}]}   (see aipe_thermal.cooling.option_from_dict)
 heatsink-pareto: StageATask fields (see aipe_thermal.screening.StageATask.from_dict)
@@ -71,6 +81,24 @@ def cmd_dab_case(args: argparse.Namespace) -> int:
     print(json.dumps({"loss_estimates": result["loss_estimates"],
                       "cooling_summary": {b: result["cooling_comparison"][b]["summary_table"] for b in result["cooling_comparison"]},
                       "stage_a_flagged": {k: v["flagged_candidates"] for k, v in result["heat_sink_stage_a"].items()},
+                      "written_to": result.get("written_to")}, indent=2, default=json_default))
+    return 0
+
+
+def cmd_system(args: argparse.Namespace) -> int:
+    from aipe_thermal.system import evaluate_from_dict
+
+    result = evaluate_from_dict(_load(args.input), keep_traces=args.traces)
+    _dump(result, args.output)
+    summaries = [m["result"]["summary"] for m in result["members"]] if "members" in result else [result["summary"]]
+    return 0 if all(s["electrothermal_converged"] for s in summaries) else 3
+
+
+def cmd_inverter_case(args: argparse.Namespace) -> int:
+    from aipe_thermal.cases.inverter_100kw import run_inverter_case
+
+    result = run_inverter_case(args.document, args.output)
+    print(json.dumps({"case": result["case"], "headline": result["headline"], "assumptions": result["assumptions"],
                       "written_to": result.get("written_to")}, indent=2, default=json_default))
     return 0
 
@@ -140,6 +168,15 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--quick", action="store_true")
     d.add_argument("--output", type=Path, default=None, help="directory for dab-thermal-case.json")
     d.set_defaults(func=cmd_dab_case)
+    s = sub.add_parser("system", help="topology-independent evaluation: switch positions on shared sinks, ripple, operating sets")
+    s.add_argument("--input", type=Path, required=True)
+    s.add_argument("--output", type=Path, default=None)
+    s.add_argument("--traces", action="store_true", help="include the junction-temperature trace over the period for every device")
+    s.set_defaults(func=cmd_system)
+    i = sub.add_parser("inverter-case", help="run the 100 kW inverter case (placeholder devices; needs aipe-core)")
+    i.add_argument("--document", type=Path, default=None, help="Component Stress document (default: the bundled Core 0.2.0 example)")
+    i.add_argument("--output", type=Path, default=None, help="directory for inverter-thermal-case.json")
+    i.set_defaults(func=cmd_inverter_case)
     for name, func, help_text in (("cooling-compare", cmd_cooling_compare, "compare natural / forced / liquid options"),
                                   ("heatsink-pareto", cmd_heatsink_pareto, "Stage A heat-sink Pareto screening"),
                                   ("network", cmd_network, "steady-state (and transient) shared-sink network"),
