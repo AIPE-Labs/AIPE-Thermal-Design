@@ -199,7 +199,7 @@ def run_dab_case(quick: bool = False, output_dir: str | Path | None = None) -> d
         out = Path(output_dir)
         out.mkdir(parents=True, exist_ok=True)
         result["written_to"] = str(out / "dab-thermal-case.json")
-        (out / "dab-thermal-case.json").write_text(json.dumps(result, indent=2, default=_json_default), encoding="utf-8")
+        (out / "dab-thermal-case.json").write_text(json.dumps(result, indent=2, default=json_default), encoding="utf-8")
     return result
 
 
@@ -212,9 +212,6 @@ def json_default(obj: Any) -> Any:
     if hasattr(obj, "tolist"):
         return obj.tolist()
     return str(obj)
-
-
-_json_default = json_default  # name used by pea.thermal.dab_case consumers (AIPE-Workflows thermal adapter)
 
 
 __all__ = ["SOURCES", "ASSUMPTIONS", "hot_factor", "rds_on_models", "loss_estimates", "build_devices", "cooling_options",

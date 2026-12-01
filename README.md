@@ -36,7 +36,6 @@ aipe-thermal network --input examples/dab-10kw/network-ti-reference.json
 aipe-thermal electrothermal --input examples/dab-10kw/electrothermal-primary-ti-reference.json
 aipe-thermal dab-case --quick --output out/             # the AIPE 10 kW DAB case
 python examples/dab_10kw_cooling.py --quick             # API example: comparison + Stage A screening
-python HS_main.py --quick --json front.json --no-plot   # former research script, now a thin wrapper
 ```
 
 ```python
@@ -69,4 +68,3 @@ print([(row["kind"], round(row["tj_max_C"], 1)) for row in table])   # liquid 63
 - [docs/validation.md](docs/validation.md) — test suite, regression against the recorded AIPE DAB runs, CI
 - [CHANGELOG.md](CHANGELOG.md) — 0.2.0 packaging; 1.0.0 corrections of the original script
 - [aipe.yaml](aipe.yaml) — capability manifest
-- [docs/legacy/heat_sink_optimization_summary.html](docs/legacy/heat_sink_optimization_summary.html) — original mathematical summary (historic)

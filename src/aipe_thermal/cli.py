@@ -19,7 +19,7 @@ network:         {"sink": {"r_sa", "t_ambient_C"}, "devices": [{"name", "power_W
 electrothermal:  {"sink": {...}, "tj_initial_C": 25, "devices": [{"name", "i_rms_A", "f_sw_Hz", "r_jc", "r_cs", "r_spread", "tj_max_C", "tj_design_C",
                   "rds_on": {"r_ref_ohm", "t_ref_C", "r_hot_ohm", "t_hot_C", "kind"}, "fixed_switching_W",
                   "e_off": {"e_ref_J", "t_ref_C", "v_ref_V", "i_ref_A", "t_coeff_per_K"}, "v_off_V", "i_off_A"}], "settings": {...}}
-heatsink-front:  the former HS_main.py options (single-material Pareto front; see aipe_thermal.heatsink.frontend)
+heatsink-front:  flags only (single-material Pareto front; see aipe-thermal heatsink-front --help)
 
 Exit codes: 0 success, 1 invalid input / missing file, 3 electrothermal iteration did not converge.
 """
@@ -150,7 +150,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "cooling-compare":
             s.add_argument("--no-electrothermal", action="store_true")
         s.set_defaults(func=func)
-    f = sub.add_parser("heatsink-front", help="single-material Pareto front (former HS_main.py options)",
+    f = sub.add_parser("heatsink-front", help="single-material Pareto front of a plate-fin heat sink",
                        description=frontend.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     frontend.add_arguments(f)
     f.set_defaults(func=frontend.run)

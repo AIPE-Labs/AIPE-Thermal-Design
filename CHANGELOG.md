@@ -18,6 +18,26 @@ correlation model derives from the research script `HS_main.py` ("Heat Sink Opti
 commit f9ae29a), which the author published under CC BY 4.0 from November 2025; revisions of this repository before
 the relicensing commit remain available under the terms they were published with.
 
+## Unreleased
+
+Heading for work merged after 0.2.0. It becomes `## 0.3.0 -- <date>` in the pull request that sets the version; the
+release workflow then tags and publishes that commit.
+
+### Removed
+
+- `HS_main.py` (repository-root wrapper; use `aipe-thermal heatsink-front`), `docs/legacy/` (historic HTML summary of
+  the 2024 script), `requirements.txt` (use `pip install -e ".[dev]"`) and `aipe_thermal._compat` with
+  `aipe_thermal.check_legacy_environment` (the `HEATSINK_OPT_DIR` deprecation warning). Nothing in the package or in
+  AIPE-Workflows used them. `cases.dab_10kw._json_default` is gone; `json_default` is the name.
+- Kept on purpose: the `legacy_*` functions in `aipe_thermal.heatsink.model`. They hold the formulas of the original
+  script and are the evidence for the corrections listed under 1.0.0 (tested in `tests/test_heatsink_model.py`).
+
+### Added
+
+- `.github/workflows/release.yml`: after the `tests` workflow succeeds on `main`, if `v<version>` has no tag and this
+  file has a section for the version, the commit is tagged and published as a GitHub Release with that section as
+  notes. Nothing happens otherwise.
+
 ## 0.2.0 -- 2026-11-28 (distribution `aipe-thermal`)
 
 First tagged release (`v0.2.0`). The packaging below was merged on 2026-10-21; the *Release preparation* items were added afterwards,

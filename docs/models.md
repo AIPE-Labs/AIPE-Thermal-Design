@@ -58,7 +58,7 @@ thickness. `PlateFinHeatSink(length, width, fin_height, fin_thickness, fin_gap, 
    Materials (`MATERIALS`): Al-6063-T5 (209 W/m K, 2700 kg/m^3), Al-6061-T6, Al-pure, Cu-C11000 (391 W/m K,
    8940 kg/m^3), Cu-pure; aliases `aluminium`, `copper`.
 
-The `legacy_*` functions keep the original `HS_main.py` formulas verbatim for regression use only; the corrections
+The `legacy_*` functions keep the formulas of the original research script (`HS_main.py`, removed from the tree in 0.3.0) verbatim for regression use only; the corrections
 relative to the original script are listed with file:line in `CHANGELOG.md` (1.0.0 section).
 
 ## 2. Shared-sink thermal network (`aipe_thermal.network`, MIT)
@@ -127,8 +127,3 @@ Absolute temperatures carry `_C` (or `_K` in inputs, converted); values above 30
 600 degC for any absolute temperature are rejected as "looks like kelvin"; flows are m^3/s and values above 1 m^3/s
 are rejected with the L/min / CFM conversion hint; all geometry must be positive and finite. Helpers:
 `kelvin_from_celsius`, `celsius_from_kelvin`, `m3_s_from_lpm`, `m3_s_from_cfm`, `temperature_C_from_mapping`.
-
-## Historic documentation
-
-`docs/legacy/heat_sink_optimization_summary.html` is the original mathematical summary of the research script
-(kept unchanged as the record of the original work; its normalised equation and bounds refer to the pre-1.0.0 script).
