@@ -28,6 +28,7 @@ from aipe_thermal import network as net
 from aipe_thermal.cooling import (CoolingDevice, ForcedAirOption, LiquidColdPlateOption, NaturalConvectionOption,
                                   PlateFinGeometry, compare_cooling_options)
 from aipe_thermal.screening import StageATask, run_stage_a
+from aipe_thermal.system import DeviceLoss, SwitchPosition, cooling_devices, evaluate_system
 
 SOURCES = {
     "aipe_waveforms": "runs/dab-l1-nominal-ic/summary.json (AIPE executed ngspice waveforms, steady state, dataset sha256 f1d558d0...)",
@@ -119,25 +120,76 @@ def loss_estimates(tj_C: float = TJ_EVAL_C) -> dict[str, Any]:
     return out
 
 
-def build_devices(bridge: str, with_loss_models: bool = True) -> list[CoolingDevice]:
-    """Four devices of one bridge as ``CoolingDevice`` objects with datasheet-default loss models."""
+SWITCH_IDS = {"primary": ("S1", "S2", "S3", "S4"), "secondary": ("S5", "S6", "S7", "S8")}
+
+
+def positions(bridge: str) -> list[SwitchPosition]:
+    """The four switch positions of one bridge for :func:`aipe_thermal.system.evaluate_system`.
+
+    One device per position, all four on the sink named after the bridge; the loss of a device is
+    ``I_rms^2 R_DS(on)(Tj)`` plus the 6.75 W turn-off placeholder (see ``ASSUMPTIONS``).
+    """
     models = rds_on_models()
-    est = loss_estimates()
     if bridge == "primary":
-        i_rms, r_jc, names = PRIMARY_I_RMS_A, TI_RTH_JC_PRIMARY, ("S1", "S2", "S3", "S4")
+        i_rms, r_jc = PRIMARY_I_RMS_A, TI_RTH_JC_PRIMARY
         desc = "C3M0075120K-class primary switch: I_rms^2 R_DS(on)(Tj) + 6.75 W turn-off placeholder"
     elif bridge == "secondary":
-        i_rms, r_jc, names = SECONDARY_I_RMS_A, TI_RTH_JC_SECONDARY, ("S5", "S6", "S7", "S8")
+        i_rms, r_jc = SECONDARY_I_RMS_A, TI_RTH_JC_SECONDARY
         desc = "C3M0030090K-class secondary switch: I_rms^2 R_DS(on)(Tj) + 6.75 W turn-off placeholder"
     else:
         raise ValueError("bridge must be 'primary' or 'secondary'")
-    devices = []
-    for n in names:
+    out = []
+    for n in SWITCH_IDS[bridge]:
         model = et.DeviceLossModel.datasheet_default(n, i_rms, models[bridge], F_SW_HZ, fixed_switching_W=TI_TURN_OFF_LOSS_W / TI_DEVICES,
                                                      description=desc, sources=[SOURCES["aipe_waveforms"], SOURCES["ti_fact_sheet"]])
-        devices.append(CoolingDevice(n, est[bridge]["total_W"], r_jc, TI_PAD_K_PER_W, TO247_FOOTPRINT_M2, TJ_MAX_C, TJ_DESIGN_C,
-                                     model if with_loss_models else None, note=desc))
-    return devices
+        out.append(SwitchPosition(n, bridge, DeviceLoss.from_model(model), r_jc, TI_PAD_K_PER_W, TO247_FOOTPRINT_M2, 1,
+                                  TJ_MAX_C, TJ_DESIGN_C, note=desc))
+    return out
+
+
+def positions_from_document(document: Any, windows: int | None = None) -> list[SwitchPosition]:
+    """The same case fed from an AIPE-Core Component Stress document instead of the constants above.
+
+    Conduction is ``R_DS(on)(Tj) i^2`` integrated over the document's conduction intervals; the
+    switching term stays the 6.75 W placeholder, because the reference figure is not an energy
+    law. The part of a slot is chosen by its blocking voltage (800 V side: C3M0075120K-class,
+    400 V side: C3M0030090K-class), not by its name. With Core's analytical DAB example the
+    currents differ from the simulated ones used above (9.6715 A against 9.67 A, 19.343 A
+    against 19.75 A), so the temperatures differ slightly; ``docs/validation.md`` gives the numbers.
+    """
+    from aipe_thermal.stress import PartThermal, device_loss_from_stress, positions_from_stress
+    from aipe_thermal.units import T0_K
+
+    models = rds_on_models()
+    placeholder_J = TI_TURN_OFF_LOSS_W / TI_DEVICES / F_SW_HZ  # spread over the hard turn-off events of one period
+
+    def side(stress: Any) -> str:
+        return "primary" if stress.blocking_voltage > 0.5 * (V_PRIMARY_V + V_SECONDARY_V) else "secondary"
+
+    def part(slot: Any) -> PartThermal:
+        stress = document.switch_classes[slot.symmetry_class]
+        r_jc = TI_RTH_JC_PRIMARY if side(stress) == "primary" else TI_RTH_JC_SECONDARY
+        return PartThermal(r_jc, TI_PAD_K_PER_W, TO247_FOOTPRINT_M2, 1, TJ_MAX_C, TJ_DESIGN_C)
+
+    def loss(slot: Any, stress: Any, data: PartThermal) -> DeviceLoss:
+        model = models[side(stress)]
+        hard_off = max(len(stress.events_of("turn_off", "hard")) + len(stress.events_of("turn_off", "unknown")), 1)
+        return device_loss_from_stress(
+            stress, data.n_parallel,
+            lambda tj_K: (lambda current, gate, r=model(tj_K - T0_K): r * current * current),
+            lambda tj_K: (lambda event: placeholder_J / hard_off * (stress.period * F_SW_HZ)
+                          if event.kind == "turn_off" and event.commutation != "soft" else 0.0),
+            windows, description=f"{side(stress)} switch from the stress document: R_DS(on)(Tj) i^2 + 6.75 W turn-off placeholder")
+
+    return positions_from_stress(document, part, loss)
+
+
+def build_devices(bridge: str, with_loss_models: bool = True) -> list[CoolingDevice]:
+    """The devices of one bridge as ``CoolingDevice`` objects (for the cooling comparison and the screening).
+
+    Derived from :func:`positions`; the power is the loss at the 125 degC evaluation temperature.
+    """
+    return cooling_devices(positions(bridge), electrothermal=with_loss_models, tj_initial_C=TJ_EVAL_C)
 
 
 def cooling_options() -> list[Any]:
@@ -193,6 +245,8 @@ def run_dab_case(quick: bool = False, output_dir: str | Path | None = None) -> d
                                        "secondary_turn_off_A": SECONDARY_I_OFF_A, "f_sw_Hz": F_SW_HZ, "zvs_turn_on_all_switches": ZVS_TURN_ON},
               "loss_estimates": est, "ti_reference_network_cross_check": ti_reference_network(est),
               "cooling_comparison": comparison, "heat_sink_stage_a": stage_a, "quick_mode": quick,
+              "system_evaluation": evaluate_system(positions("primary") + positions("secondary"),
+                                                   {bridge: cooling_options()[1] for bridge in ("primary", "secondary")}, TI_AMBIENT_C),
               "disclaimer": "Analytical screening (correlations with stated validity, shared-sink network, electrothermal loop). No CFD, FEM or "
                             "measured results; the turn-off placeholder and the R_DS(on) temperature factor are assumptions listed above."}
     if output_dir is not None:
@@ -214,5 +268,6 @@ def json_default(obj: Any) -> Any:
     return str(obj)
 
 
-__all__ = ["SOURCES", "ASSUMPTIONS", "hot_factor", "rds_on_models", "loss_estimates", "build_devices", "cooling_options",
+__all__ = ["SOURCES", "ASSUMPTIONS", "SWITCH_IDS", "hot_factor", "rds_on_models", "loss_estimates", "positions", "positions_from_document", "build_devices",
+           "cooling_options",
            "ti_reference_network", "run_dab_case", "json_default"]

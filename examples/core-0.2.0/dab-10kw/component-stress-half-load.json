@@ -1,0 +1,385 @@
+{
+  "kind": "component-stress",
+  "schema_version": "0.2.0",
+  "id": "stress.dab-10kw-half-load",
+  "description": "Synthetic example: lossless single-phase-shift model of a 10 kW dual active bridge. Not a simulation or measurement result.",
+  "topology": "dual-active-bridge",
+  "operating_point": {
+    "id": "operating-point.half-load",
+    "description": "Requested operating point at 5 kW; not a measurement.",
+    "input_voltage": {
+      "value": 800.0,
+      "unit": "V"
+    },
+    "output_voltage": {
+      "value": 400.0,
+      "unit": "V"
+    },
+    "output_power": {
+      "value": 5000.0,
+      "unit": "W"
+    },
+    "switching_frequency": {
+      "value": 100000.0,
+      "unit": "Hz"
+    },
+    "evidence_refs": []
+  },
+  "provenance": {
+    "method": "analytical",
+    "fidelity": "ideal_switching",
+    "producer": {
+      "id": "aipe.core.example-generators",
+      "name": "AIPE Core example generators",
+      "version": "0.2.0"
+    },
+    "model": "Lossless single-phase-shift analysis with an ideal transformer",
+    "assumptions": ["Ideal switches, no dead time, no output capacitance, no conduction or switching loss.", "Stiff DC ports: each port capacitor carries the whole alternating part of its bridge current.", "Turns ratio 2, total series inductance 35 uH on the primary side, outside the transformer.", "Magnetising current neglected, hence no DC bias and no magnetising ripple in the transformer.", "Phase shift 10.45 degrees solved for the requested power.", "Soft commutation is decided from the current direction only; it is a necessary condition, not a charge-based ZVS verification."]
+  },
+  "timeline": {
+    "period": {
+      "value": 1e-05,
+      "unit": "s"
+    },
+    "switching_periods": 1
+  },
+  "slots": {
+    "switches": [
+      {
+        "id": "switch.s1",
+        "description": "Primary leg A, high side",
+        "group": "primary-bridge",
+        "symmetry_class": "class.primary-bridge-switch"
+      },
+      {
+        "id": "switch.s2",
+        "description": "Primary leg A, low side",
+        "group": "primary-bridge",
+        "symmetry_class": "class.primary-bridge-switch",
+        "time_shift": {
+          "value": 5e-06,
+          "unit": "s"
+        }
+      },
+      {
+        "id": "switch.s3",
+        "description": "Primary leg B, high side",
+        "group": "primary-bridge",
+        "symmetry_class": "class.primary-bridge-switch",
+        "time_shift": {
+          "value": 5e-06,
+          "unit": "s"
+        }
+      },
+      {
+        "id": "switch.s4",
+        "description": "Primary leg B, low side",
+        "group": "primary-bridge",
+        "symmetry_class": "class.primary-bridge-switch"
+      },
+      {
+        "id": "switch.s5",
+        "description": "Secondary leg C, high side",
+        "group": "secondary-bridge",
+        "symmetry_class": "class.secondary-bridge-switch"
+      },
+      {
+        "id": "switch.s6",
+        "description": "Secondary leg C, low side",
+        "group": "secondary-bridge",
+        "symmetry_class": "class.secondary-bridge-switch",
+        "time_shift": {
+          "value": 5e-06,
+          "unit": "s"
+        }
+      },
+      {
+        "id": "switch.s7",
+        "description": "Secondary leg D, high side",
+        "group": "secondary-bridge",
+        "symmetry_class": "class.secondary-bridge-switch",
+        "time_shift": {
+          "value": 5e-06,
+          "unit": "s"
+        }
+      },
+      {
+        "id": "switch.s8",
+        "description": "Secondary leg D, low side",
+        "group": "secondary-bridge",
+        "symmetry_class": "class.secondary-bridge-switch"
+      }
+    ],
+    "magnetics": [
+      {
+        "id": "magnetic.series-inductor",
+        "description": "Series inductor on the primary side",
+        "symmetry_class": "class.series-inductor",
+        "kind": "inductor",
+        "inductance": {
+          "value": 3.5e-05,
+          "unit": "H"
+        },
+        "windings": [
+          {
+            "id": "winding.series-inductor"
+          }
+        ]
+      },
+      {
+        "id": "magnetic.transformer",
+        "description": "Isolation transformer",
+        "symmetry_class": "class.transformer",
+        "kind": "transformer",
+        "windings": [
+          {
+            "id": "winding.primary",
+            "relative_turns": {
+              "value": 1.0,
+              "unit": "1"
+            }
+          },
+          {
+            "id": "winding.secondary",
+            "relative_turns": {
+              "value": 0.5,
+              "unit": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "capacitors": [
+      {
+        "id": "capacitor.port1",
+        "description": "Port 1 DC-link capacitor",
+        "symmetry_class": "class.port1-capacitor"
+      },
+      {
+        "id": "capacitor.port2",
+        "description": "Port 2 DC-link capacitor",
+        "symmetry_class": "class.port2-capacitor"
+      }
+    ]
+  },
+  "stress": {
+    "switches": [
+      {
+        "symmetry_class": "class.primary-bridge-switch",
+        "description": "Reference member S1: gate on from 0 to T/2, carries i_L.",
+        "blocking_voltage": {
+          "value": 800.0,
+          "unit": "V"
+        },
+        "conduction": {
+          "t_start": {
+            "unit": "s",
+            "values": [0.0, 2.90291309e-07]
+          },
+          "t_end": {
+            "unit": "s",
+            "values": [2.90291309e-07, 5e-06]
+          },
+          "i_start": {
+            "unit": "A",
+            "values": [-6.63522992, 6.63522992]
+          },
+          "i_end": {
+            "unit": "A",
+            "values": [6.63522992, 6.63522992]
+          }
+        },
+        "switching": {
+          "time": {
+            "unit": "s",
+            "values": [0.0, 5e-06]
+          },
+          "kind": ["turn_on", "turn_off"],
+          "voltage": {
+            "unit": "V",
+            "values": [800.0, 800.0]
+          },
+          "current": {
+            "unit": "A",
+            "values": [-6.63522992, 6.63522992]
+          },
+          "commutation": ["soft", "hard"]
+        },
+        "commutation_basis": "current_direction"
+      },
+      {
+        "symmetry_class": "class.secondary-bridge-switch",
+        "description": "Reference member S5: gate on from t_phi to t_phi + T/2, carries -n i_L.",
+        "blocking_voltage": {
+          "value": 400.0,
+          "unit": "V"
+        },
+        "conduction": {
+          "t_start": {
+            "unit": "s",
+            "values": [2.90291309e-07, 5e-06]
+          },
+          "t_end": {
+            "unit": "s",
+            "values": [5e-06, 5.29029131e-06]
+          },
+          "i_start": {
+            "unit": "A",
+            "values": [-13.2704598, -13.2704598]
+          },
+          "i_end": {
+            "unit": "A",
+            "values": [-13.2704598, 13.2704598]
+          }
+        },
+        "switching": {
+          "time": {
+            "unit": "s",
+            "values": [2.90291309e-07, 5.29029131e-06]
+          },
+          "kind": ["turn_on", "turn_off"],
+          "voltage": {
+            "unit": "V",
+            "values": [400.0, 400.0]
+          },
+          "current": {
+            "unit": "A",
+            "values": [-13.2704598, 13.2704598]
+          },
+          "commutation": ["soft", "hard"]
+        },
+        "commutation_basis": "current_direction"
+      }
+    ],
+    "magnetics": [
+      {
+        "symmetry_class": "class.series-inductor",
+        "windings": [
+          {
+            "winding": "winding.series-inductor",
+            "current": {
+              "time": {
+                "unit": "s",
+                "values": [0.0, 2.90291309e-07, 5e-06, 5.29029131e-06, 1e-05]
+              },
+              "value": {
+                "unit": "A",
+                "values": [-6.63522992, 6.63522992, 6.63522992, -6.63522992, -6.63522992]
+              }
+            }
+          }
+        ],
+        "excitation": {
+          "reference_winding": "winding.series-inductor",
+          "flux_linkage": {
+            "time": {
+              "unit": "s",
+              "values": [0.0, 2.90291309e-07, 5e-06, 5.29029131e-06, 1e-05]
+            },
+            "value": {
+              "unit": "V*s",
+              "values": [-0.000232233047, 0.000232233047, 0.000232233047, -0.000232233047, -0.000232233047]
+            },
+            "description": "Linear inductor: L times the current."
+          },
+          "dc_bias_current": {
+            "value": 0.0,
+            "unit": "A"
+          }
+        }
+      },
+      {
+        "symmetry_class": "class.transformer",
+        "windings": [
+          {
+            "winding": "winding.primary",
+            "current": {
+              "time": {
+                "unit": "s",
+                "values": [0.0, 2.90291309e-07, 5e-06, 5.29029131e-06, 1e-05]
+              },
+              "value": {
+                "unit": "A",
+                "values": [-6.63522992, 6.63522992, 6.63522992, -6.63522992, -6.63522992]
+              },
+              "description": "Into the dotted terminal."
+            }
+          },
+          {
+            "winding": "winding.secondary",
+            "current": {
+              "time": {
+                "unit": "s",
+                "values": [0.0, 2.90291309e-07, 5e-06, 5.29029131e-06, 1e-05]
+              },
+              "value": {
+                "unit": "A",
+                "values": [-13.2704598, 13.2704598, 13.2704598, -13.2704598, -13.2704598]
+              },
+              "description": "Out of the dotted terminal."
+            }
+          }
+        ],
+        "excitation": {
+          "reference_winding": "winding.primary",
+          "flux_linkage": {
+            "time": {
+              "unit": "s",
+              "values": [0.0, 2.90291309e-07, 5.29029131e-06, 1e-05]
+            },
+            "value": {
+              "unit": "V*s",
+              "values": [-0.00176776695, -0.002, 0.002, -0.00176776695]
+            }
+          },
+          "dc_bias_current": {
+            "value": 0.0,
+            "unit": "A"
+          }
+        }
+      }
+    ],
+    "capacitors": [
+      {
+        "symmetry_class": "class.port1-capacitor",
+        "current": {
+          "time": {
+            "unit": "s",
+            "values": [0.0, 2.90291309e-07, 5e-06, 5e-06, 5.29029131e-06, 1e-05]
+          },
+          "value": {
+            "unit": "A",
+            "values": [12.8852299, -0.385229915, -0.385229915, 12.8852299, -0.385229915, -0.385229915]
+          },
+          "description": "Into the positive terminal."
+        },
+        "voltage": {
+          "dc": {
+            "value": 800.0,
+            "unit": "V"
+          }
+        }
+      },
+      {
+        "symmetry_class": "class.port2-capacitor",
+        "current": {
+          "time": {
+            "unit": "s",
+            "values": [0.0, 2.90291309e-07, 2.90291309e-07, 5e-06, 5.29029131e-06, 5.29029131e-06, 1e-05]
+          },
+          "value": {
+            "unit": "A",
+            "values": [0.77045983, -25.7704598, 0.77045983, 0.77045983, -25.7704598, 0.77045983, 0.77045983]
+          },
+          "description": "Into the positive terminal."
+        },
+        "voltage": {
+          "dc": {
+            "value": 400.0,
+            "unit": "V"
+          }
+        }
+      }
+    ]
+  }
+}

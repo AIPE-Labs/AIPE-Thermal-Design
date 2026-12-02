@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+import aipe_thermal
 from aipe_thermal import cli
 
 
@@ -93,7 +94,7 @@ def test_python_dash_m_entry_point_accepts_kelvin_inputs_and_reports_version(tmp
     row = data["steady_state"]["devices"][0]
     assert row["margin_to_tj_design_K"] == pytest.approx(125.0 - row["t_j_C"])
     version = subprocess.run([sys.executable, "-m", "aipe_thermal", "--version"], capture_output=True, text=True, timeout=120)
-    assert version.returncode == 0 and "aipe-thermal 0.2.0" in version.stdout + version.stderr
+    assert version.returncode == 0 and f"aipe-thermal {aipe_thermal.__version__}" in version.stdout + version.stderr
 
 
 def test_console_script_is_registered():

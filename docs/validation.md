@@ -1,22 +1,24 @@
-# Validation of `aipe_thermal` 0.2.0
+# Validation of `aipe_thermal` 0.3.0
 
 "Validated" here means: analytic limit checks of every correlation, migrated unit tests, and regression against
 numbers recorded by earlier AIPE runs. No CFD, FEM or measured value backs any heat-sink, cold-plate or device
 temperature; Stage B (FEM/CFD) is flagged, not performed.
 
-## Test suite (`python -m pytest`, 85 tests, about 30 to 45 s)
+## Test suite (`python -m pytest`, 107 tests, about 40 s)
 
 | File | Tests | Origin | What it checks |
 | --- | --- | --- | --- |
-| `tests/test_heatsink_model.py` | 28 | 27 from the 1.0.0 refactor (+1: wrapper and front end tested separately) | air-property table values, fin count / effective gap, mass, fin efficiency limits and textbook single-fin resistance, Bar-Cohen asymptotes and optimum spacing, Elenbaas definition, TYC limits, Shah-London values, Gnielinski / Dittus-Boelter, Poiseuille limit of the pressure drop, developing friction, fan operating point, spreading limits (1-D and half-space), source bookkeeping, heat-load solve self-consistency, JSON output, original-vs-corrected regression (1.426012 K/W, 1.609200 kg), footprint regression (51.84 K, 0.0757 K/W spreading), Pareto reproducibility / non-dominance / knee, `HS_main.py` wrapper |
+| `tests/test_heatsink_model.py` | 27 | the 1.0.0 refactor | air-property table values, fin count / effective gap, mass, fin efficiency limits and textbook single-fin resistance, Bar-Cohen asymptotes and optimum spacing, Elenbaas definition, TYC limits, Shah-London values, Gnielinski / Dittus-Boelter, Poiseuille limit of the pressure drop, developing friction, fan operating point, spreading limits (1-D and half-space), source bookkeeping, heat-load solve self-consistency, JSON output, original-vs-corrected regression (1.426012 K/W, 1.609200 kg), footprint regression (51.84 K, 0.0757 K/W spreading), Pareto reproducibility / non-dominance / knee, command-line front end |
 | `tests/test_network.py` | 8 | migrated from `pea/thermal` | steady-state coupling through the shared node, power override, allowable power, required resistance, electrothermal solver callable, Foster limits and superposition, exact Foster -> Cauer with simulation within 0.5 %, transient Zth, dict round trip |
 | `tests/test_electrothermal.py` | 7 | migrated | two-point R_DS(on) models, switching-energy scaling, datasheet-default losses, convergence to the closed-form fixed point, runaway detection, shared-sink iteration, relaxation settings |
-| `tests/test_cooling.py` | 8 | migrated (sibling-locator test replaced by a bundled-model / deprecation-warning test) | bundled model and `HEATSINK_OPT_DIR` deprecation warning (no root `heatsink_model.py`), coolant table, option validation, three-option comparison with review items, electrothermal closure lowers losses, cold-plate physics details, option dict round trip, DAB loss estimates and TI cross-check |
+| `tests/test_cooling.py` | 8 | migrated | bundled model, coolant table, option validation, three-option comparison with review items, electrothermal closure lowers losses, cold-plate physics details, option dict round trip, DAB loss estimates and TI cross-check |
 | `tests/test_screening.py` | 4 | migrated | non-dominated flagged candidates with junction checks, seed reproducibility, forced screening with the flow variable, task validation and round trip |
 | `tests/test_cli.py` | 9 | 4 migrated + 5 new | network / electrothermal / cooling-compare / heatsink-pareto / dab-case commands, error exit codes, `python -m aipe_thermal` with kelvin inputs and `--version`, console-script registration, unit-mix rejection, `heatsink-front`, missing-key message |
 | `tests/test_units.py` | 6 | new | conversions, Celsius-vs-kelvin plausibility, mapping reader (`_C` or `_K`, not both), flow hints (L/min, CFM), conventions applied by every dataclass |
 | `tests/test_regression_recorded.py` | 11 | new | see the table below |
-| `tests/test_manifest.py` | 4 | new | `aipe.yaml` identity, capabilities, evidence/documentation files, README version and licence statements |
+| `tests/test_manifest.py` | 5 | new | `aipe.yaml` identity, capabilities, evidence/documentation files, README version and licence statements; the README and AGENTS.md code and JSON snippets run as written |
+| `tests/test_system.py` | 19 | new in 0.3.0 | see "System evaluation" below |
+| `tests/test_release_tooling.py` | 3 | new in 0.3.0 | changelog-section extraction used by the release workflow |
 
 Run a subset without the 20 s seeded Stage A reproduction with `python -m pytest -m "not slow"`.
 
@@ -53,13 +55,36 @@ Label changes that are not numerical differences: `schema` `pea-thermal-cooling-
 `aipe-thermal-cooling-comparison/0.1`, `pea-thermal-stage-a/0.1` -> `aipe-thermal-stage-a/0.1`; the `method` strings
 name `aipe_thermal.heatsink` instead of "HeatSinkOptimisation heatsink_model".
 
+## System evaluation (0.3.0)
+
+What `tests/test_system.py` establishes, and how:
+
+| Claim | Check |
+| --- | --- |
+| The DAB case built on the entry point gives today's numbers | `evaluate_system` against `compare_cooling_options` for both bridges and all three options: junction temperature, sink temperature, total loss and iteration count are equal (`==`, not approximately). Against the values recorded on 2026-10-21 (primary 86.396 / 71.076 / 70.574 degC, secondary 87.392 / 69.541 / 66.911 degC): within 5e-4 K, the precision to which they were recorded here; `tests/test_regression_recorded.py` holds the full-precision comparison and passes unchanged |
+| The ripple solver is right | One stage with a square-wave loss against the closed form `R P (1 - a)/(1 - a^2)`, `a = e^(-T/2 tau)` (relative 1e-12); four stages with an eight-window profile against explicit Euler integration over 120 periods (relative 2e-3, limited by the Euler step); the mean equals `R_static P_mean` |
+| Cauer and Foster forms agree | Stages recovered from `FosterNetwork.to_cauer()` equal the original stages (relative 1e-9) and give the same ripple |
+| Loss forms | Constant, function of temperature (fixed point against the closed form of a linear law), table (same result; clamping reported), profile, profile without impedance (stated reason and bound) |
+| Paralleling | Position current divided by `n_parallel`: resistive conduction per device falls to a quarter, switching energy linear in current to a half, for two devices |
+| No topology in the code path | The inverter's part evaluated on the DAB document runs unchanged; `system.py` and `stress.py` contain no reference to `topology` |
+| Sets | Sizing member is the hottest; weighted mean equals the hand-weighted sum; a set without weights says so |
+| Same outputs everywhere | `optimiser_outputs` has identical keys in the cooling comparison, a Stage A candidate and a system result; the Pareto objectives equal the corresponding outputs |
+| Command line | `aipe-thermal system` on both examples; the JSON example (loss profiles at three temperatures) agrees with the Python path within 1e-3 K |
+
+Not established: that any junction temperature, ripple or cooling result matches hardware. The inverter case uses
+placeholder device and cold-plate data. The DAB-from-document numbers (71.081 and 68.661 degC on forced air) differ
+from the recorded ones (71.076 and 69.541 degC) because Core's analytical example has 9.6715 A and 19.343 A per switch
+where the executed simulation had 9.67 A and 19.75 A; the model is the same.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml`: `pip install -e ".[dev]"` and `python -m pytest` on Ubuntu with Python 3.10, 3.11 and
 3.12, followed by every documented command (`aipe-thermal network | electrothermal | cooling-compare`,
 `python -m aipe_thermal heatsink-front --quick`, `examples/dab_10kw_cooling.py --quick`),
-and a `manifest` job that validates `aipe.yaml` together with the AIPE-Core manifest using the AIPE-Registry
-validator (`scripts/validate.py`). Dependencies are pinned by lower bound only (numpy >= 1.24, scipy >= 1.10); a scipy
+`aipe-thermal system` on both examples and `aipe-thermal inverter-case`, and a `manifest` job that validates
+`aipe.yaml` together with the AIPE-Core manifest using the AIPE-Registry validator (`scripts/validate.py`). The `dev`
+extra installs AIPE-Core 0.2.0 from its tag. `.github/workflows/release.yml` runs after `tests` succeeds on `main`
+and publishes `v<version>` when that tag does not exist and `CHANGELOG.md` has a section for the version. Dependencies are pinned by lower bound only (numpy >= 1.24, scipy >= 1.10); a scipy
 release that changes the differential-evolution random stream would surface as a failure of the slow Stage A
 reproduction test, which is intended.
 

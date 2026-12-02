@@ -1,6 +1,3 @@
 # SPDX-License-Identifier: MIT
-"""Worked case studies built on the package (inputs, assumptions and runners)."""
-
-from aipe_thermal.cases import dab_10kw  # noqa: F401
-
-__all__ = ["dab_10kw"]
+"""Worked cases built on :mod:`aipe_thermal.system`: ``dab_10kw`` (10 kW dual active bridge, recorded numbers) and
+``inverter_100kw`` (100 kW three-phase inverter, placeholder devices; needs the ``core`` extra)."""

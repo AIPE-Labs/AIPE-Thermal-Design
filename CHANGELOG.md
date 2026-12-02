@@ -18,10 +18,60 @@ correlation model derives from the research script `HS_main.py` ("Heat Sink Opti
 commit f9ae29a), which the author published under CC BY 4.0 from November 2025; revisions of this repository before
 the relicensing commit remain available under the terms they were published with.
 
-## Unreleased
+## 0.3.0 -- 2026-12-01 (distribution `aipe-thermal`)
 
-Heading for work merged after 0.2.0. It becomes `## 0.3.0 -- <date>` in the pull request that sets the version; the
-release workflow then tags and publishes that commit.
+The package no longer needs to know a topology. Results of existing functions are unchanged; new keys were added to
+some of them. The heat-sink correlation model stays 1.0.0.
+
+### Added
+
+- **`aipe_thermal.system` and `aipe-thermal system`**: topology-independent entry point. Input: switch positions
+  (`SwitchPosition`: sink, devices in parallel, Rth, footprint, limits, optional Foster or Cauer `zth_jc`), the loss
+  of one device in any of the forms a loss model can hand over (`DeviceLoss`: value, function or table over junction
+  temperature, `DeviceLossModel`, profile over the repetition period, profile as a function or table of temperature),
+  cooling per sink (an option of `aipe_thermal.cooling` or a fixed `SharedHeatSink`), optional `HeatLoad`s.
+  Output (`aipe-thermal-system/0.1`): mean junction, case and sink temperatures from the existing shared-sink network
+  and electrothermal loop, and the junction-temperature ripple over the repetition period (exact periodic response of
+  the impedance stages to the piecewise-constant loss profile): peak, minimum, peak-to-peak, the amount the
+  steady-state value misses, margins at the peak.
+- **Sets of operating points**: `evaluate_system_set` / `"members"` in the JSON (`aipe-thermal-system-set/0.1`): every
+  member evaluated on the same cooling, the sizing member (highest junction temperature) named, weighted means of
+  loss, auxiliary power and mean junction temperatures over the members that carry a weight.
+- **`aipe_thermal.stress`** (optional extra `core`, AIPE-Core 0.2.0): `positions_from_stress`,
+  `device_loss_from_stress` (position current divided by the devices in parallel, loss profile in equal windows),
+  `cases_from_stress_set`. Slot groups become sinks. Kelvin on the Core side, degrees Celsius here.
+- **`aipe_thermal.cases.inverter_100kw` and `aipe-thermal inverter-case`**: Core's 100 kW three-phase inverter example
+  with placeholder devices on a placeholder cold plate. For these inputs: 55.2 W per device, mean junction 72.7 degC,
+  peak 78.5 degC, 50 Hz ripple 9.8 K peak to peak; the steady-state network alone reports the mean, 5.8 K below the
+  peak. Placeholders are listed in `ASSUMPTIONS`; this is not a design result.
+- **Optimiser outputs, same names everywhere**: `optimiser_outputs` in every cooling-comparison result, every Stage A
+  candidate and every sink of a system result: `thermal_resistance_K_per_W`, `sink_to_fluid_K_per_W`, `volume_m3`,
+  `mass_kg`, `pressure_drop_Pa`, `fan_or_pump_power_W`, `volumetric_flow_m3_per_s`, `cost` (`null`) with `cost_note`
+  ("not modelled"), and `notes` for quantities a model does not have. `cooling.optimiser_outputs`.
+- **Validity report**: `validity_report` / `validity` next to the existing `validity` and `warnings` lists:
+  `inside_stated_ranges` (true, false, or null when no correlation was evaluated), `out_of_range`, `notes`.
+  `cooling.validity_report`.
+- `cases.dab_10kw.positions(bridge)` and `positions_from_document(document)`; `run_dab_case` adds
+  `system_evaluation` (both bridges on the forced-air option through the entry point).
+- Examples: `examples/system/inverter-100kw.json` (loss profiles at three junction temperatures),
+  `examples/system/dab-10kw-set.json` (two operating points), and unchanged copies of the AIPE-Core 0.2.0 example documents
+  (commit 4aaf4d2): the DAB documents and set under `examples/core-0.2.0/`, the inverter document as package data
+  (`aipe_thermal/cases/data/`). Checksums in `examples/core-0.2.0/README.md`.
+- `docs/high-power.md`: what a 100 kW liquid-cooled module design needs that the present models do not have.
+- `.github/workflows/release.yml`: after the `tests` workflow succeeds on `main`, if `v<version>` has no tag and this
+  file has a section for the version, the commit is tagged and published as a GitHub Release with that section as
+  notes. Nothing happens otherwise.
+
+### Changed
+
+- `cases.dab_10kw` is built on the entry point: `build_devices` derives its devices from `positions`. All recorded
+  numbers are reproduced: the entry point gives exactly the junction temperatures of `compare_cooling_options`
+  (difference 0.0 for both bridges and all three options), which the regression tests compare with the values
+  recorded on 2026-10-21 (primary 86.396 / 71.076 / 70.574 degC, secondary 87.392 / 69.541 / 66.911 degC).
+- Fed from Core's analytical DAB document instead of the simulated currents, the same case gives 71.081 degC (primary,
+  +0.005 K; 9.6715 A against 9.67 A) and 68.661 degC (secondary, -0.88 K; 19.343 A against the simulated 19.75 A) on
+  the forced-air option. The difference is the input current, not the model.
+- README and AGENTS.md rewritten around the entry point.
 
 ### Removed
 
@@ -32,11 +82,19 @@ release workflow then tags and publishes that commit.
 - Kept on purpose: the `legacy_*` functions in `aipe_thermal.heatsink.model`. They hold the formulas of the original
   script and are the evidence for the corrections listed under 1.0.0 (tested in `tests/test_heatsink_model.py`).
 
-### Added
+### For AIPE-Workflows
 
-- `.github/workflows/release.yml`: after the `tests` workflow succeeds on `main`, if `v<version>` has no tag and this
-  file has a section for the version, the commit is tagged and published as a GitHub Release with that section as
-  notes. Nothing happens otherwise.
+Nothing it calls changed name or value: `cooling.CoolingDevice`, `option_from_dict`, `compare_cooling_options`,
+`screening.StageATask.from_dict`, `run_stage_a`, `cases.dab_10kw.cooling_options`, `json_default`,
+`heatsink.get_material`, `PlateFinHeatSink`. New keys appear in the results (`optimiser_outputs`, `validity_report`).
+
+### Not done
+
+- Device loss from a real loss model: the inverter case uses a placeholder law until AIPE-Semiconductor-Database
+  evaluates a Component Stress record.
+- Everything in `docs/high-power.md`.
+- No independent (CFD, FEM, measured) check of any correlation; the ripple solver is checked against a closed form
+  and against brute-force time integration.
 
 ## 0.2.0 -- 2026-11-28 (distribution `aipe-thermal`)
 

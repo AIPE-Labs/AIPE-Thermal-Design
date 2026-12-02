@@ -25,7 +25,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
-          python -m pip list | grep -i -E "numpy|scipy|aipe-thermal"
+          python -m pip list | grep -i -E "numpy|scipy|aipe-thermal|aipe-core"
 
       - name: Unit, migrated and recorded-run regression tests
         run: python -m pytest
@@ -33,6 +33,9 @@ jobs:
       - name: Documented commands (README, examples)
         run: |
           aipe-thermal --version
+          aipe-thermal system --input examples/system/inverter-100kw.json --output ci-out/system-inverter.json
+          aipe-thermal system --input examples/system/dab-10kw-set.json --output ci-out/system-dab-set.json
+          aipe-thermal inverter-case --output ci-out/inverter
           aipe-thermal network --input examples/dab-10kw/network-ti-reference.json --output ci-out/network.json
           aipe-thermal electrothermal --input examples/dab-10kw/electrothermal-primary-ti-reference.json --output ci-out/electrothermal.json
           aipe-thermal cooling-compare --input examples/dab-10kw/cooling-compare-secondary.json --output ci-out/cooling.json --no-electrothermal

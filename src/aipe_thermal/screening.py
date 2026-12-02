@@ -21,7 +21,7 @@ from typing import Any, Sequence
 
 from aipe_thermal import heatsink as hm
 from aipe_thermal import network as net
-from aipe_thermal.cooling import CoolingDevice
+from aipe_thermal.cooling import CoolingDevice, optimiser_outputs, validity_report
 from aipe_thermal.units import temperature_C_from_mapping, validate_ambient_C, validate_flow_m3_s, validate_temperature_C
 
 DEFAULT_MATERIALS = ("Al-6063-T5", "Cu-C11000")
@@ -156,6 +156,12 @@ def run_stage_a(task: StageATask) -> dict[str, Any]:
                                                                                  "pressure_drop_Pa", "fan_electrical_power_W",
                                                                                  "r_convective", "r_spreading_max", "mass_kg",
                                                                                  "envelope_volume_m3", "volumetric_flow")},
+                     "optimiser_outputs": optimiser_outputs(
+                         task.cooling, p.performance.get("r_total"), p.performance.get("r_convective"),
+                         p.performance.get("envelope_volume_m3"), p.performance.get("mass_kg"), p.performance.get("pressure_drop_Pa"),
+                         (p.performance.get("fan_electrical_power_W") or 0.0) if task.cooling == "forced" else 0.0,
+                         p.performance.get("volumetric_flow")),
+                     "validity_report": validity_report(p.performance.get("validity", []), p.performance.get("warnings", [])),
                      "warnings": p.performance.get("warnings", [])})
     feasible_rows = [r for r in rows if r["junction_check"]["feasible"]]
     flagged: list[dict[str, Any]] = []

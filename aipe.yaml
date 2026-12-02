@@ -3,12 +3,15 @@ id: aipe.thermal-design
 name: AIPE Thermal Design
 type: tool
 domains: [power-electronics, thermal-management]
-description: "Analytical thermal design evaluation for power semiconductors and their cooling (SI units): plate-fin heat-sink correlation model (natural and forced convection, pressure drop and fan operating point, fin efficiency, spreading resistance, heat-load solve, seeded Pareto optimiser), steady-state shared-sink thermal networks with Foster/Cauer transient impedances, loss(Tj) <-> Tj electrothermal iteration, natural / forced-air / liquid cold-plate comparison with explicit review items, Stage A heat-sink geometry screening with junction-limit checks, and the AIPE 10 kW DAB case. No CFD, FEM or measured values."
+description: "Analytical thermal design evaluation for power semiconductors and their cooling (SI units), independent of the converter topology: switch positions with paralleled devices on shared heat sinks or cold plates, junction / case / sink temperatures with the electrothermal loop closed, junction-temperature ripple over the repetition period from a loss profile and a Foster or Cauer impedance, sets of operating points (sized on the worst, weighted means); plate-fin heat-sink correlation model (natural and forced convection, pressure drop and fan operating point, fin efficiency, spreading resistance, heat-load solve, seeded Pareto optimiser), steady-state shared-sink thermal networks with Foster/Cauer transient impedances, loss(Tj) <-> Tj electrothermal iteration, natural / forced-air / liquid cold-plate comparison with explicit review items, Stage A heat-sink geometry screening with junction-limit checks, the AIPE 10 kW DAB case and a 100 kW inverter case with placeholder devices. No CFD, FEM or measured values."
 status: experimental
 maturity: prototype
 repository: https://github.com/AIPE-Labs/AIPE-Thermal-Design
 license: MIT
 capabilities:
+  - thermal-system-evaluation
+  - junction-temperature-ripple
+  - operating-set-thermal-evaluation
   - thermal-network-steady-state
   - thermal-network-transient-foster-cauer
   - electrothermal-iteration
@@ -18,6 +21,11 @@ capabilities:
   - heatsink-stage-a-screening
   - thermal-design-constraints
 inputs:
+  - name: switch-positions
+    description: "Topology-independent system description (aipe-thermal system): switch positions with the sink each is mounted on, devices in parallel, Rth(j-c), interface resistance, footprint (m^2), junction limits, optional Foster/Cauer Zth(j-c), and per device a loss as a value (W), a table over junction temperature, a profile over the repetition period or a table of profiles; cooling per sink (natural, forced, liquid or a fixed K/W); optional heat loads; optionally several operating points with role and weight."
+  - name: component-stress
+    description: "AIPE-Core 0.2.0 Component Stress document or set (Python, aipe_thermal.stress): slots and groups become positions and sinks; the caller supplies the part's thermal data and a loss law, or the loss profile from a device-loss model."
+    schema: https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.2.0/schemas/component-stress.schema.json
   - name: device-thermal-paths
     description: "Devices sharing one heat sink: dissipated power (W) or a loss model (conduction/switching callables, R_DS(on)(Tj) and E_off(Tj) datasheet defaults), Rth(j-c), interface resistance, footprint area (m^2), junction design/absolute limits (degC or K); JSON or Python dataclasses."
   - name: cooling-options
@@ -28,6 +36,8 @@ inputs:
     description: "Optional AIPE-Core Engineering State whose semiconductor losses, ambient temperature and limits are mapped to the device paths by the caller (AIPE-Workflows thermal adapter)."
     schema: https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.1.0/schemas/engineering-state.schema.json
 outputs:
+  - name: thermal-system
+    description: "aipe-thermal-system/0.1 (one operating point) or aipe-thermal-system-set/0.1 (a set: sizing member and weighted means): per sink and device the mean junction, case and sink temperatures, the ripple over the repetition period (peak, minimum, peak-to-peak, what the steady-state value misses), electrothermal record, validity report (inside the stated correlation ranges or not) and optimiser outputs (thermal resistance K/W, volume m^3, mass kg, pressure drop Pa, fan or pump power W; cost null, not modelled)."
   - name: cooling-comparison
     description: "aipe-thermal-cooling-comparison/0.1: ranked options with maximum junction temperature, sink and hottest-footprint resistances, mass, volume, auxiliary power, pressure drop, electrothermal convergence record, validity notes, warnings and qualitative review items."
   - name: stage-a-screening
@@ -44,7 +54,7 @@ compatibility: {core: 0.1.x, engineering_state: 0.1.x, integration: mapped}
 tools:
   - id: python
     name: Python with NumPy and SciPy
-    capabilities: [thermal-network-steady-state, thermal-network-transient-foster-cauer, electrothermal-iteration, cooling-concept-comparison, heatsink-correlation-model, heatsink-pareto-optimisation, heatsink-stage-a-screening, thermal-design-constraints]
+    capabilities: [thermal-system-evaluation, junction-temperature-ripple, operating-set-thermal-evaluation, thermal-network-steady-state, thermal-network-transient-foster-cauer, electrothermal-iteration, cooling-concept-comparison, heatsink-correlation-model, heatsink-pareto-optimisation, heatsink-stage-a-screening, thermal-design-constraints]
     licence_class: open_source
     optional: false
     interfaces: [python, cli]
@@ -66,8 +76,12 @@ validation:
     - tests/test_units.py
     - tests/test_regression_recorded.py
     - tests/test_manifest.py
+    - tests/test_system.py
     - docs/validation.md
   limitations:
+    - "The optional adapter aipe_thermal.stress reads AIPE-Core 0.2.0 Component Stress documents; the compatibility fields of this manifest still say 0.1.x because the Registry schema does not accept 0.2.x yet. The Engineering State mapping is done by the caller (AIPE-Workflows)."
+    - "The 100 kW inverter case uses placeholder device and cold-plate data to show the ripple calculation; it is not a design result. docs/high-power.md lists what a liquid-cooled module design needs that the models do not have (chip cross-coupling, pin-fin coolers, coolant heating along the flow path, pump curves, lifetime)."
+    - "Ripple model: junction-to-case impedance only, case and sink at their mean temperature, loss profile evaluated at the mean junction temperature, equal sharing between parallel devices. Cost is not modelled."
     - "Tested means: analytic limit checks of every correlation, migrated unit tests of the networks, electrothermal loop, cooling comparison, screening and CLI, and regression comparisons against the numbers recorded by the AIPE DAB workflow run of 2026-10-21 (cooling 63.0 / 64.3 / 79.2 degC, Stage A knee 0.4405 K/W and 0.2783 kg, heat-sink model 1.426012 K/W and 1.609200 kg)."
     - "No CFD, FEM or measured validation of any heat sink, cold plate or device temperature; Stage B (FEM/CFD) is only flagged, not performed."
     - "The DAB case uses stated placeholders (reference-design turn-off loss, same-family R_DS(on) temperature factor); device losses should come from the semiconductor database evaluator."
@@ -76,14 +90,15 @@ documentation:
   - AGENTS.md
   - docs/models.md
   - docs/validation.md
+  - docs/high-power.md
   - CHANGELOG.md
 extensions:
   aipe.thermal-design:
-    package: aipe-thermal 0.2.0
+    package: aipe-thermal 0.3.0
     python_package: aipe_thermal
     cli: aipe-thermal
     python: '>=3.10'
-    result_schemas: [aipe-thermal-cooling-comparison/0.1, aipe-thermal-stage-a/0.1, aipe-dab-thermal-case/0.1, heatsink-pareto-front/1.0]
+    result_schemas: [aipe-thermal-system/0.1, aipe-thermal-system-set/0.1, aipe-inverter-thermal-case/0.1, aipe-thermal-cooling-comparison/0.1, aipe-thermal-stage-a/0.1, aipe-dab-thermal-case/0.1, heatsink-pareto-front/1.0]
     heatsink_model_version: 1.0.0
     replaces: {pea.thermal: aipe_thermal, HeatSinkOptimisation/heatsink_model.py: aipe_thermal.heatsink}
     standalone_operation: {requires_aipe_core: false, requires_registry_service: false, requires_commercial_software: false, requires_network: false}
