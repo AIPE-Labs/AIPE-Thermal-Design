@@ -77,7 +77,6 @@ documentation:
   - docs/models.md
   - docs/validation.md
   - CHANGELOG.md
-  - docs/legacy/heat_sink_optimization_summary.html
 extensions:
   aipe.thermal-design:
     package: aipe-thermal 0.2.0

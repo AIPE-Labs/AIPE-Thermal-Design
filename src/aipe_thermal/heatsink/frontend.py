@@ -1,12 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Single-material Pareto front from the command line -- the former ``HS_main.py`` interface.
+"""Single-material Pareto front from the command line (``aipe-thermal heatsink-front``).
 
 Original research script by Dr. Fulong Li. The physics, the
 optimiser and the JSON output live in :mod:`aipe_thermal.heatsink.model`; this
 module only parses arguments, runs ``optimise_pareto`` and prints or plots the
-result. It is reachable as ``aipe-thermal heatsink-front ...`` and through the
-thin repository-root wrapper ``python HS_main.py ...``. See ``CHANGELOG.md``
-for every change relative to the original script.
+result. See ``CHANGELOG.md`` for every change relative to the original script.
 
 Examples::
 
@@ -26,7 +24,7 @@ import aipe_thermal.heatsink as hm
 
 
 def add_arguments(p: argparse.ArgumentParser) -> argparse.ArgumentParser:
-    """Attach the front-end options to ``p`` (shared by ``HS_main.py`` and the ``heatsink-front`` subcommand)."""
+    """Attach the front-end options to ``p`` (the ``heatsink-front`` subcommand)."""
     p.add_argument("--material", default="Al-6063-T5", help=f"one of {sorted(hm.MATERIALS)} or aluminium/copper")
     p.add_argument("--cooling", choices=["natural", "forced"], default="natural")
     load = p.add_mutually_exclusive_group()

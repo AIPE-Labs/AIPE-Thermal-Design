@@ -37,7 +37,6 @@ jobs:
           aipe-thermal electrothermal --input examples/dab-10kw/electrothermal-primary-ti-reference.json --output ci-out/electrothermal.json
           aipe-thermal cooling-compare --input examples/dab-10kw/cooling-compare-secondary.json --output ci-out/cooling.json --no-electrothermal
           python -m aipe_thermal heatsink-front --quick --json ci-out/front.json --no-plot
-          python HS_main.py --quick --json ci-out/front-hs-main.json --no-plot
           python examples/dab_10kw_cooling.py --quick --output ci-out/example
 
       - name: Keep the command outputs

@@ -30,9 +30,5 @@ from aipe_thermal._version import __version__
 from aipe_thermal import electrothermal, network, units  # noqa: E402  (standard library only)
 from aipe_thermal import heatsink  # noqa: E402  (numpy + scipy)
 from aipe_thermal import cooling, screening  # noqa: E402
-from aipe_thermal._compat import check_legacy_environment  # noqa: E402
 
-check_legacy_environment()
-
-__all__ = ["__version__", "cooling", "electrothermal", "heatsink", "network", "screening", "units",
-           "check_legacy_environment"]
+__all__ = ["__version__", "cooling", "electrothermal", "heatsink", "network", "screening", "units"]

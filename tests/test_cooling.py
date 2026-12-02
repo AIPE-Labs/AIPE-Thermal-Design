@@ -1,4 +1,4 @@
-"""Tests for aipe_thermal.cooling and the bundled heat-sink model that replaced the sibling-checkout locator."""
+"""Tests for aipe_thermal.cooling and the bundled heat-sink model."""
 
 import json
 from pathlib import Path
@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 import aipe_thermal
-from aipe_thermal import _compat
 from aipe_thermal import cooling as cl
 from aipe_thermal import heatsink as hm
 from aipe_thermal.cases import dab_10kw as dc
@@ -14,16 +13,9 @@ from aipe_thermal.cases import dab_10kw as dc
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_heatsink_model_is_bundled_and_legacy_env_var_only_warns(monkeypatch):
+def test_heatsink_model_is_bundled():
     assert hm.PlateFinHeatSink is aipe_thermal.heatsink.model.PlateFinHeatSink
     assert hm.__license__ == "MIT" and "Fulong Li" in hm.__attribution__
-    monkeypatch.delenv(_compat.LEGACY_ENV_VAR, raising=False)
-    assert _compat.check_legacy_environment() is None
-    monkeypatch.setenv(_compat.LEGACY_ENV_VAR, str(REPO_ROOT.parent / "HeatSinkOptimisation"))
-    with pytest.warns(DeprecationWarning, match="HEATSINK_OPT_DIR"):
-        message = _compat.check_legacy_environment()
-    assert "bundled as aipe_thermal.heatsink" in message
-    # the variable is never used: the bundled model evaluates regardless of its value
     sink = hm.PlateFinHeatSink(0.1, 0.1, 0.04, 0.0015, 0.003, 0.006)
     assert hm.evaluate(sink, hm.OperatingPoint(cooling="natural", delta_T_K=30.0)).r_total > 0
     # the model lives inside the package only: no root-level heatsink_model.py and no sibling directory lookup

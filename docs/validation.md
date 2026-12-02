@@ -57,7 +57,7 @@ name `aipe_thermal.heatsink` instead of "HeatSinkOptimisation heatsink_model".
 
 `.github/workflows/ci.yml`: `pip install -e ".[dev]"` and `python -m pytest` on Ubuntu with Python 3.10, 3.11 and
 3.12, followed by every documented command (`aipe-thermal network | electrothermal | cooling-compare`,
-`python -m aipe_thermal heatsink-front --quick`, `python HS_main.py --quick`, `examples/dab_10kw_cooling.py --quick`),
+`python -m aipe_thermal heatsink-front --quick`, `examples/dab_10kw_cooling.py --quick`),
 and a `manifest` job that validates `aipe.yaml` together with the AIPE-Core manifest using the AIPE-Registry
 validator (`scripts/validate.py`). Dependencies are pinned by lower bound only (numpy >= 1.24, scipy >= 1.10); a scipy
 release that changes the differential-evolution random stream would surface as a failure of the slow Stage A

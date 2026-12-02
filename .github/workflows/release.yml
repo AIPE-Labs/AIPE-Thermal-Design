@@ -1,0 +1,61 @@
+name: release
+
+# After the test workflow has succeeded on main: if the package version has no tag yet and
+# CHANGELOG.md has a section for it, tag that commit and publish a GitHub Release with the
+# section as notes. Nothing happens when the tag exists or the changelog has no section,
+# so merging ordinary work never releases; bumping the version and writing its changelog
+# section in the same pull request does.
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Version of the tested commit
+        id: version
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/aipe_thermal/_version.py)
+          if [ -z "$version" ]; then echo "::error::no __version__ in src/aipe_thermal/_version.py"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Decide
+        id: decide
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "::notice::$TAG already exists; nothing to release"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif ! python .github/scripts/changelog_section.py "$VERSION" > release-notes.md; then
+            echo "::notice::CHANGELOG.md has no section for $VERSION; nothing to release"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag and publish
+        if: steps.decide.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "$TAG" --notes-file release-notes.md

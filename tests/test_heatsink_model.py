@@ -357,15 +357,5 @@ def test_heatsink_frontend_runs_headless_and_writes_json(tmp_path):
     assert frontend.main(["--cooling", "forced", "--quick", "--no-plot"]) == 2  # forced convection needs --flow or --flow-bounds
 
 
-def test_hs_main_wrapper_still_runs_the_documented_command(tmp_path):
-    out = tmp_path / "front.json"
-    script = Path(__file__).resolve().parents[1] / "HS_main.py"
-    proc = subprocess.run([sys.executable, str(script), "--quick", "--json", str(out), "--no-plot"],
-                          capture_output=True, text=True, timeout=600)
-    assert proc.returncode == 0, proc.stderr
-    assert "Pareto front" in proc.stdout
-    assert json.loads(out.read_text(encoding="utf-8"))["n_points"] >= 1
-
-
 def _sink_kwargs(g: dict[str, float]) -> dict[str, float]:
     return dict(length=g["L"], width=g["W"], fin_height=g["H"], fin_thickness=g["t"], fin_gap=g["b"], base_thickness=g["t_bp"])

@@ -1,3 +1,0 @@
-# Convenience file only: the package is installed with `pip install -e .[dev]` (numpy>=1.24, scipy>=1.10, pytest, pyyaml).
--e .[dev]
-matplotlib>=3.7   # optional, only for `aipe-thermal heatsink-front --plot` / `python HS_main.py --plot`
