@@ -2,7 +2,8 @@
 """Command line for aipe_thermal (JSON in, JSON out). ``python -m aipe_thermal`` is the same interface.
 
     aipe-thermal system --input spec.json [--output out.json] [--traces]
-    aipe-thermal dab-case [--quick] [--output DIR]
+    aipe-thermal self-test
+    aipe-thermal dab-case [--full] [--output DIR]
     aipe-thermal inverter-case [--document component-stress.json] [--output DIR]
     aipe-thermal cooling-compare --input spec.json [--output out.json] [--no-electrothermal]
     aipe-thermal heatsink-pareto --input task.json [--output out.json]
@@ -31,7 +32,7 @@ electrothermal:  {"sink": {...}, "tj_initial_C": 25, "devices": [{"name", "i_rms
                   "e_off": {"e_ref_J", "t_ref_C", "v_ref_V", "i_ref_A", "t_coeff_per_K"}, "v_off_V", "i_off_A"}], "settings": {...}}
 heatsink-front:  flags only (single-material Pareto front; see aipe-thermal heatsink-front --help)
 
-Exit codes: 0 success, 1 invalid input / missing file, 3 electrothermal iteration did not converge.
+Exit codes: 0 success, 1 invalid input / missing file / failed self-test, 3 electrothermal iteration did not converge.
 """
 
 from __future__ import annotations
@@ -77,12 +78,21 @@ def json_default(obj: Any) -> Any:
 def cmd_dab_case(args: argparse.Namespace) -> int:
     from aipe_thermal.cases.dab_10kw import run_dab_case
 
-    result = run_dab_case(quick=args.quick, output_dir=args.output)
+    result = run_dab_case(quick=not args.full, output_dir=args.output,
+                          progress=lambda message: print(f"dab-case: {message}", file=sys.stderr, flush=True))
     print(json.dumps({"loss_estimates": result["loss_estimates"],
                       "cooling_summary": {b: result["cooling_comparison"][b]["summary_table"] for b in result["cooling_comparison"]},
                       "stage_a_flagged": {k: v["flagged_candidates"] for k, v in result["heat_sink_stage_a"].items()},
                       "written_to": result.get("written_to")}, indent=2, default=json_default))
     return 0
+
+
+def cmd_self_test(args: argparse.Namespace) -> int:
+    from aipe_thermal.selftest import run_self_test
+
+    result = run_self_test()
+    print(json.dumps(result, indent=2))
+    return 0 if result["passed"] else 1
 
 
 def cmd_system(args: argparse.Namespace) -> int:
@@ -164,17 +174,24 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="aipe-thermal", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version=f"aipe-thermal {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
-    d = sub.add_parser("dab-case", help="run the AIPE 10 kW DAB thermal case study")
-    d.add_argument("--quick", action="store_true")
+    d = sub.add_parser("dab-case", help="run the AIPE 10 kW DAB thermal case study (about 10 s; --full: about 7 min)",
+                       description="Losses, cooling comparison, Stage A heat-sink screening and system evaluation of the AIPE 10 kW DAB. "
+                                   "By default the screening uses small optimiser settings and the command takes about 10 s. --full uses "
+                                   "the settings of the recorded study and takes several minutes (about 7 min on four cores). One line per "
+                                   "stage is written to stderr; the JSON summary goes to stdout.")
+    d.add_argument("--full", action="store_true", help="full optimiser settings for the Stage A screening (several minutes)")
+    d.add_argument("--quick", action="store_true", help="accepted for compatibility: quick is the default since 0.3.1")
     d.add_argument("--output", type=Path, default=None, help="directory for dab-thermal-case.json")
     d.set_defaults(func=cmd_dab_case)
+    t = sub.add_parser("self-test", help="check the installation against stored values (under 2 s; needs no file)")
+    t.set_defaults(func=cmd_self_test)
     s = sub.add_parser("system", help="topology-independent evaluation: switch positions on shared sinks, ripple, operating sets")
     s.add_argument("--input", type=Path, required=True)
     s.add_argument("--output", type=Path, default=None)
     s.add_argument("--traces", action="store_true", help="include the junction-temperature trace over the period for every device")
     s.set_defaults(func=cmd_system)
     i = sub.add_parser("inverter-case", help="run the 100 kW inverter case (placeholder devices; needs aipe-core)")
-    i.add_argument("--document", type=Path, default=None, help="Component Stress document (default: the bundled Core 0.2.0 example)")
+    i.add_argument("--document", type=Path, default=None, help="Component Stress document (default: the inverter example shipped with aipe-core)")
     i.add_argument("--output", type=Path, default=None, help="directory for inverter-thermal-case.json")
     i.set_defaults(func=cmd_inverter_case)
     for name, func, help_text in (("cooling-compare", cmd_cooling_compare, "compare natural / forced / liquid options"),

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Switch positions for :mod:`aipe_thermal.system` from an AIPE-Core Component Stress document.
 
-Needs the optional dependency ``aipe-core`` 0.2.x (``pip install "aipe-thermal[core]"``). The
+Needs the optional dependency ``aipe-core`` 0.2.1 or later (``pip install "aipe-thermal[core]"``). The
 rest of ``aipe_thermal`` does not import it.
 
 A Component Stress document says what each switch *position* sees over the repetition period;
@@ -33,7 +33,7 @@ def _aipe_core() -> Any:
         import aipe_core
     except ImportError as exc:  # pragma: no cover - exercised only without the extra
         raise ImportError('aipe_thermal.stress needs AIPE-Core 0.2.x: pip install "aipe-thermal[core]" or '
-                          '"aipe-core @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.0"') from exc
+                          '"aipe-core @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.1"') from exc
     return aipe_core
 
 
@@ -119,6 +119,14 @@ def cases_from_stress_set(stress_set: Any, part: PartThermal | Callable[[Any], P
     return cases
 
 
+def example_path(name: str) -> Any:
+    """Path of an example document shipped with AIPE-Core (0.2.1 or later), e.g. ``"inverter-100kw/component-stress"``."""
+    core = _aipe_core()
+    if not hasattr(core, "example_path"):
+        raise ImportError(f"aipe-core {getattr(core, '__version__', '?')} ships no example documents; install 0.2.1 or later")
+    return core.example_path(name)
+
+
 def load_component_stress(path: Any, validate: bool = True) -> Any:
     """``aipe_core.load_component_stress`` (validation needs ``aipe-core[validation]``)."""
     return _aipe_core().load_component_stress(path, validate=validate)
@@ -129,5 +137,5 @@ def load_stress_set(path: Any, validate: bool = True) -> Any:
     return _aipe_core().load_stress_set(path, validate=validate)
 
 
-__all__ = ["PartThermal", "ConductionLaw", "EnergyLaw", "device_loss_from_stress", "positions_from_stress",
+__all__ = ["PartThermal", "example_path", "ConductionLaw", "EnergyLaw", "device_loss_from_stress", "positions_from_stress",
            "cases_from_stress_set", "load_component_stress", "load_stress_set"]

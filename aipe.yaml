@@ -24,7 +24,7 @@ inputs:
   - name: switch-positions
     description: "Topology-independent system description (aipe-thermal system): switch positions with the sink each is mounted on, devices in parallel, Rth(j-c), interface resistance, footprint (m^2), junction limits, optional Foster/Cauer Zth(j-c), and per device a loss as a value (W), a table over junction temperature, a profile over the repetition period or a table of profiles; cooling per sink (natural, forced, liquid or a fixed K/W); optional heat loads; optionally several operating points with role and weight."
   - name: component-stress
-    description: "AIPE-Core 0.2.0 Component Stress document or set (Python, aipe_thermal.stress): slots and groups become positions and sinks; the caller supplies the part's thermal data and a loss law, or the loss profile from a device-loss model."
+    description: "AIPE-Core 0.2 Component Stress document or set (Python, aipe_thermal.stress): slots and groups become positions and sinks; the caller supplies the part's thermal data and a loss law, or the loss profile from a device-loss model."
     schema: https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.2.0/schemas/component-stress.schema.json
   - name: device-thermal-paths
     description: "Devices sharing one heat sink: dissipated power (W) or a loss model (conduction/switching callables, R_DS(on)(Tj) and E_off(Tj) datasheet defaults), Rth(j-c), interface resistance, footprint area (m^2), junction design/absolute limits (degC or K); JSON or Python dataclasses."
@@ -34,7 +34,7 @@ inputs:
     description: "Stage A task: design-variable bounds (length, width, fin height/thickness/gap, base thickness, optional flow), materials, objectives (r_th, mass, fan_power_W, volume_m3, delta_T_K), seed and optimiser settings, junction limit."
   - name: engineering-state
     description: "Optional AIPE-Core Engineering State whose semiconductor losses, ambient temperature and limits are mapped to the device paths by the caller (AIPE-Workflows thermal adapter)."
-    schema: https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.1.0/schemas/engineering-state.schema.json
+    schema: https://raw.githubusercontent.com/AIPE-Labs/AIPE-Core/v0.2.0/schemas/engineering-state.schema.json
 outputs:
   - name: thermal-system
     description: "aipe-thermal-system/0.1 (one operating point) or aipe-thermal-system-set/0.1 (a set: sizing member and weighted means): per sink and device the mean junction, case and sink temperatures, the ripple over the repetition period (peak, minimum, peak-to-peak, what the steady-state value misses), electrothermal record, validity report (inside the stated correlation ranges or not) and optimiser outputs (thermal resistance K/W, volume m^3, mass kg, pressure drop Pa, fan or pump power W; cost null, not modelled)."
@@ -49,8 +49,8 @@ outputs:
   - name: dab-thermal-case
     description: "aipe-dab-thermal-case/0.1: the AIPE 10 kW DAB case (loss estimates with stated placeholders, TI reference cross-check, cooling comparison for both bridges, Stage A screening of the secondary bridge)."
 dependencies:
-  - {id: aipe.core, version: 0.1.x, optional: true}
-compatibility: {core: 0.1.x, engineering_state: 0.1.x, integration: mapped}
+  - {id: aipe.core, version: 0.2.x, optional: true}
+compatibility: {core: 0.2.x, engineering_state: 0.2.x, integration: mapped}
 tools:
   - id: python
     name: Python with NumPy and SciPy
@@ -77,9 +77,10 @@ validation:
     - tests/test_regression_recorded.py
     - tests/test_manifest.py
     - tests/test_system.py
+    - tests/test_selftest.py
     - docs/validation.md
   limitations:
-    - "The optional adapter aipe_thermal.stress reads AIPE-Core 0.2.0 Component Stress documents; the compatibility fields of this manifest still say 0.1.x because the Registry schema does not accept 0.2.x yet. The Engineering State mapping is done by the caller (AIPE-Workflows)."
+    - "AIPE-Core is optional: aipe_thermal.stress and the inverter case read Component Stress documents with aipe-core 0.2.1 or later (the schema identifiers are those of Core 0.2.0, unchanged in 0.2.1); the rest of the package runs without it. The Engineering State mapping is done by the caller (AIPE-Workflows)."
     - "The 100 kW inverter case uses placeholder device and cold-plate data to show the ripple calculation; it is not a design result. docs/high-power.md lists what a liquid-cooled module design needs that the models do not have (chip cross-coupling, pin-fin coolers, coolant heating along the flow path, pump curves, lifetime)."
     - "Ripple model: junction-to-case impedance only, case and sink at their mean temperature, loss profile evaluated at the mean junction temperature, equal sharing between parallel devices. Cost is not modelled."
     - "Tested means: analytic limit checks of every correlation, migrated unit tests of the networks, electrothermal loop, cooling comparison, screening and CLI, and regression comparisons against the numbers recorded by the AIPE DAB workflow run of 2026-10-21 (cooling 63.0 / 64.3 / 79.2 degC, Stage A knee 0.4405 K/W and 0.2783 kg, heat-sink model 1.426012 K/W and 1.609200 kg)."
@@ -94,11 +95,11 @@ documentation:
   - CHANGELOG.md
 extensions:
   aipe.thermal-design:
-    package: aipe-thermal 0.3.0
+    package: aipe-thermal 0.3.1
     python_package: aipe_thermal
     cli: aipe-thermal
     python: '>=3.10'
-    result_schemas: [aipe-thermal-system/0.1, aipe-thermal-system-set/0.1, aipe-inverter-thermal-case/0.1, aipe-thermal-cooling-comparison/0.1, aipe-thermal-stage-a/0.1, aipe-dab-thermal-case/0.1, heatsink-pareto-front/1.0]
+    result_schemas: [aipe-thermal-self-test/0.1, aipe-thermal-system/0.1, aipe-thermal-system-set/0.1, aipe-inverter-thermal-case/0.1, aipe-thermal-cooling-comparison/0.1, aipe-thermal-stage-a/0.1, aipe-dab-thermal-case/0.1, heatsink-pareto-front/1.0]
     heatsink_model_version: 1.0.0
     replaces: {pea.thermal: aipe_thermal, HeatSinkOptimisation/heatsink_model.py: aipe_thermal.heatsink}
     standalone_operation: {requires_aipe_core: false, requires_registry_service: false, requires_commercial_software: false, requires_network: false}
