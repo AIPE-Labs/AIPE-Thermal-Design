@@ -18,6 +18,36 @@ correlation model derives from the research script `HS_main.py` ("Heat Sink Opti
 commit f9ae29a), which the author published under CC BY 4.0 from November 2025; revisions of this repository before
 the relicensing commit remain available under the terms they were published with.
 
+## 0.3.1 -- 2026-12-04 (distribution `aipe-thermal`)
+
+First-contact fixes. No model, result schema or number of an existing function changes.
+
+### Changed
+
+- **`aipe-thermal dab-case` is quick by default** (about 10 s). The former default ran the two Stage A screenings
+  with the optimiser settings of the recorded study and printed nothing for about 7 minutes (measured on four cores),
+  which looked like a hang. Those settings are now behind `--full`; `--quick` is still accepted. One line per stage
+  goes to stderr, and `--help` states the durations. The Python function `run_dab_case(quick=False)` keeps its
+  default and gained a `progress` callback. The recorded-run regression tests call the screening with explicit
+  settings and are unchanged.
+- **AIPE-Core 0.2.1**: the `core` and `dev` extras install it; the example Component Stress documents are read from
+  the `aipe-core` package (`aipe_thermal.stress.example_path`) instead of the copies that 0.3.0 kept under
+  `examples/core-0.2.0/` and as package data, which are removed (the files are byte-identical in Core 0.2.0 and
+  0.2.1). `cases.inverter_100kw.DOCUMENT` is replaced by `EXAMPLE`, the name of the document in Core.
+- **Manifest**: `compatibility` and the `aipe.core` dependency say `0.2.x` (the Registry schema accepts it since
+  Registry 0.2.0); the CI manifest job validates against AIPE-Core v0.2.1.
+
+### Added
+
+- **`aipe-thermal self-test`** (`aipe_thermal.selftest.run_self_test`, schema `aipe-thermal-self-test/0.1`): four
+  checks against values stored in the package, each with its tolerance: the shared-sink network against a hand
+  calculation, one heat-sink correlation chain against the model's regression value (1.426012 K/W, 1.609200 kg), the
+  electrothermal loop against a closed-form fixed point, the ripple solver against a closed form. Under two seconds,
+  no input file, no optional dependency; exit 1 when a check fails. A pass shows that the installation computes the
+  reference values; it does not show that any correlation matches hardware, and the output says so.
+- README and AGENTS.md name the commands that need no file from the repository (`self-test`, `inverter-case`,
+  `dab-case`) as the first things to run after an install.
+
 ## 0.3.0 -- 2026-12-01 (distribution `aipe-thermal`)
 
 The package no longer needs to know a topology. Results of existing functions are unchanged; new keys were added to

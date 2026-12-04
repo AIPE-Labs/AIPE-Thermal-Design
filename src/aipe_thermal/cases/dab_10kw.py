@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from aipe_thermal import electrothermal as et
 from aipe_thermal import network as net
@@ -219,8 +219,16 @@ def ti_reference_network(est: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def run_dab_case(quick: bool = False, output_dir: str | Path | None = None) -> dict[str, Any]:
-    """Run losses -> cooling comparison (both bridges) -> Stage A heat-sink Pareto screening for the secondary bridge."""
+def run_dab_case(quick: bool = False, output_dir: str | Path | None = None,
+                 progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """Run losses -> cooling comparison (both bridges) -> Stage A heat-sink Pareto screening for the secondary bridge.
+
+    The two Stage A screenings dominate the run time. Measured on four cores: about 10 s in total
+    with ``quick``, about 7 min without; everything else takes well under a second. ``progress``
+    receives one line before each stage.
+    """
+    say = progress or (lambda message: None)
+    say("losses and cooling comparison of both bridges (under 1 s)")
     est = loss_estimates()
     comparison = {bridge: compare_cooling_options(build_devices(bridge), cooling_options(), TI_AMBIENT_C, electrothermal=True)
                   for bridge in ("primary", "secondary")}
@@ -238,7 +246,12 @@ def run_dab_case(quick: bool = False, output_dir: str | Path | None = None) -> d
                                      "fin_gap": (0.002, 0.008), "base_thickness": (0.003, 0.010)}, flow_bounds=(0.003, 0.03),
                              objectives=("r_th", "mass", "fan_power_W"), seed=21, n_weights=(6 if quick else 24), n_epsilon=0,
                              maxiter=knobs["maxiter"], popsize=knobs["popsize"], devices=sec_devices, t_ambient_C=TI_AMBIENT_C, tj_limit_C=TJ_DESIGN_C)
-    stage_a = {"natural": run_stage_a(natural_task), "forced": run_stage_a(forced_task)}
+    stage_a = {}
+    duration = "seconds" if quick else "minutes; both screenings together took about 7 min on four cores"
+    for kind, task in (("natural", natural_task), ("forced", forced_task)):
+        say(f"Stage A heat-sink screening, {kind} convection, {'quick' if quick else 'full'} optimiser settings ({duration})")
+        stage_a[kind] = run_stage_a(task)
+    say("system evaluation of both bridges on forced air (under 1 s)")
     result = {"schema": "aipe-dab-thermal-case/0.1", "case": "AIPE 10 kW DAB 800 V -> 400 V, 100 kHz, nominal operating point",
               "sources": SOURCES, "assumptions": ASSUMPTIONS,
               "aipe_waveform_inputs": {"primary_i_rms_A": PRIMARY_I_RMS_A, "primary_turn_off_A": PRIMARY_I_OFF_A, "secondary_i_rms_A": SECONDARY_I_RMS_A,

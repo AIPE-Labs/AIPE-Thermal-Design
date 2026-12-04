@@ -17,7 +17,6 @@ from aipe_thermal.cases import dab_10kw as dc
 from aipe_thermal.cases import inverter_100kw as inv
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT / "examples" / "core-0.2.0"
 OUTPUT_KEYS = {"thermal_resistance_K_per_W", "sink_to_fluid_K_per_W", "volume_m3", "mass_kg", "pressure_drop_Pa",
                "fan_or_pump_power_W", "volumetric_flow_m3_per_s", "cost", "cost_note", "notes"}
 
@@ -52,7 +51,7 @@ def test_dab_case_reproduces_the_recorded_junction_temperatures():
 
 
 def test_dab_from_the_core_document_differs_only_by_the_document_currents():
-    document = st.load_component_stress(CORE / "dab-10kw" / "component-stress.json")
+    document = st.load_component_stress(st.example_path("dab-10kw/component-stress"))
     positions = dc.positions_from_document(document)
     assert [p.sink for p in positions] == ["primary-bridge"] * 4 + ["secondary-bridge"] * 4
     forced = dc.cooling_options()[1]
@@ -179,7 +178,7 @@ def test_inverter_case_reports_the_50_hz_ripple_the_steady_state_model_misses(in
 
 
 def test_parallel_devices_split_the_position_current():
-    document = st.load_component_stress(inv.DOCUMENT, validate=False)
+    document = st.load_component_stress(st.example_path(inv.EXAMPLE), validate=False)
     _, stress = next(iter(document.switches()))
     one = st.device_loss_from_stress(stress, 1, inv.SWITCH.conduction, inv.SWITCH.energy, None)
     two = st.device_loss_from_stress(stress, 2, inv.SWITCH.conduction, inv.SWITCH.energy, 12)
@@ -190,7 +189,7 @@ def test_parallel_devices_split_the_position_current():
 
 
 def test_the_same_code_path_takes_the_dab_document_and_never_reads_the_topology(inverter):
-    dab = st.load_component_stress(CORE / "dab-10kw" / "component-stress.json")
+    dab = st.load_component_stress(st.example_path("dab-10kw/component-stress"))
     positions = inv.positions(dab)  # the inverter's placeholder part on the DAB stress: only the document changes
     result = sy.evaluate_system(positions, {s: inv.cold_plate() for s in {p.sink for p in positions}}, 40.0)
     assert set(result["sinks"]) == {"primary-bridge", "secondary-bridge"} and result["summary"]["electrothermal_converged"]
@@ -200,7 +199,7 @@ def test_the_same_code_path_takes_the_dab_document_and_never_reads_the_topology(
 
 
 def test_stress_set_is_sized_on_the_worst_member_and_averaged_by_weight():
-    stress_set = st.load_stress_set(CORE / "dab-10kw" / "component-stress-set.json")
+    stress_set = st.load_stress_set(st.example_path("dab-10kw/component-stress-set"))
     part = st.PartThermal(1.1, 0.1, dc.TO247_FOOTPRINT_M2, 1, 175.0, 125.0)
     cases = st.cases_from_stress_set(stress_set, part, lambda slot, stress, data: st.device_loss_from_stress(
         stress, 1, lambda tj_K: (lambda i, gate: 0.075 * i * i), lambda tj_K: (lambda event: 0.0), None))

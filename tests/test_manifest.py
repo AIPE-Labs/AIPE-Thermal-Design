@@ -26,7 +26,7 @@ def test_identity_and_required_keys(manifest):
     ext = manifest["extensions"]["aipe.thermal-design"]
     assert ext["package"] == f"aipe-thermal {aipe_thermal.__version__}" and ext["python_package"] == "aipe_thermal"
     assert ext["heatsink_model_version"] == aipe_thermal.heatsink.__version__
-    assert manifest["compatibility"] == {"core": "0.1.x", "engineering_state": "0.1.x", "integration": "mapped"}
+    assert manifest["compatibility"] == {"core": "0.2.x", "engineering_state": "0.2.x", "integration": "mapped"}
 
 
 def test_capabilities_cover_the_required_areas(manifest):

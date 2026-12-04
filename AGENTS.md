@@ -4,9 +4,13 @@ Entry point for AI agents and scripts. Each calculation is one command: a JSON f
 files under `examples/` are complete, runnable inputs; copy one and change the values.
 
 ```bash
-pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.0"   # numpy, scipy; [core] adds aipe-core 0.2.0
-aipe-thermal --version
+pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.1"   # numpy, scipy; [core] adds aipe-core 0.2.1
+aipe-thermal self-test        # exit 0: the installation computes the package's reference values (under 2 s, no file needed)
+aipe-thermal inverter-case    # a first result without any input file (0.4 s; placeholder devices)
 ```
+
+The example inputs named below are in the repository, not in the installed package: clone it or copy the JSON from
+this page. `self-test`, `inverter-case` and `dab-case` need no file.
 
 ## Contract
 
@@ -17,7 +21,7 @@ aipe-thermal --version
   optional key silently takes its default.
 - **Output**: one JSON document on stdout, or in the file given by `--output` (stdout then holds `written <path>`).
 - **Exit status**: `0` success; `1` invalid input or missing file (`error: ...` on stderr); `2` command-line usage
-  error; `3` an electrothermal iteration did not converge (the result is still written and records it).
+  error (and, for `self-test`, `1` when a check fails); `3` an electrothermal iteration did not converge (the result is still written and records it).
 - **What the numbers are**: analytical correlation estimates. Nothing is a CFD, FEM or measured value. Each result
   carries `validity`: `inside_stated_ranges` is `true`, `false` (see `out_of_range`) or `null` when no correlation was
   evaluated. Results outside a range are returned, not refused.
@@ -85,7 +89,8 @@ tj_mean_C_by_device, normalised_weights}`.
 | `network --input F` | `sink` {`r_sa`, `t_ambient_C`}, `devices[]`, optional `transient` (`examples/dab-10kw/network-ti-reference.json`) | steady-state temperatures and margins; power-step transient when asked |
 | `electrothermal --input F` | `sink`, `devices[]` with `i_rms_A`, `f_sw_Hz`, `rds_on`, optional `e_off` (`examples/dab-10kw/electrothermal-primary-ti-reference.json`) | converged losses and temperatures with the iteration record |
 | `heatsink-front [options]` | flags only (`--help`) | `heatsink-pareto-front/1.0` with `--json FILE` |
-| `dab-case [--quick] [--output DIR]` | none | `aipe-dab-thermal-case/0.1` |
+| `dab-case [--full] [--output DIR]` | none | `aipe-dab-thermal-case/0.1`. About 10 s; `--full` uses the optimiser settings of the recorded study and takes about 7 min on four cores. One progress line per stage on stderr |
+| `self-test` | none | `aipe-thermal-self-test/0.1`: `passed`, and per check `expected`, `obtained`, `tolerance_abs`. Four checks against stored values (network by hand calculation, one heat-sink correlation chain, electrothermal fixed point, ripple closed form). A pass shows the installation computes; it does not show that a correlation matches hardware. Exit 1 when a check fails |
 | `inverter-case [--document F] [--output DIR]` | optional Component Stress document; needs the `core` extra | `aipe-inverter-thermal-case/0.1`; placeholder devices |
 
 ## From an AIPE-Core Component Stress document (Python)
@@ -94,7 +99,7 @@ tj_mean_C_by_device, normalised_weights}`.
 from aipe_thermal import stress as st, system as sy
 from aipe_thermal.cases import inverter_100kw as inv          # PlaceholderSwitch: replace with a real loss law
 
-document = st.load_component_stress(inv.DOCUMENT)          # or the path of your own document
+document = st.load_component_stress(st.example_path(inv.EXAMPLE))   # or the path of your own document
 part = st.PartThermal(r_jc=0.25, r_cs=0.05, footprint_area_m2=0.0012, n_parallel=2, tj_max_C=175, tj_design_C=150, zth_jc=inv.ZTH_JC)
 positions = st.positions_from_stress(document, part, lambda slot, stress, part: st.device_loss_from_stress(
     stress, part.n_parallel, inv.SWITCH.conduction, inv.SWITCH.energy, windows=48))
