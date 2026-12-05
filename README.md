@@ -26,18 +26,20 @@ Every result is a correlation estimate with its validity recorded, never a CFD, 
 ## Installation
 
 ```bash
-pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.0"
+pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.1"
 # or, to work on it:
 git clone https://github.com/AIPE-Labs/AIPE-Thermal-Design.git && cd AIPE-Thermal-Design
-pip install -e ".[dev]"      # Python >= 3.10; numpy, scipy; dev adds pytest, pyyaml and aipe-core 0.2.0
-python -m pytest             # 107 tests, about 40 s
+pip install -e ".[dev]"      # Python >= 3.10; numpy, scipy; dev adds pytest, pyyaml and aipe-core 0.2.1
+aipe-thermal self-test       # four checks against stored values, under 2 s
+python -m pytest             # 112 tests, about 40 s
 ```
 
-The `core` extra (AIPE-Core 0.2.0) is needed only for `aipe_thermal.stress` and the inverter case.
+The `core` extra (AIPE-Core 0.2.1) is needed only for `aipe_thermal.stress` and the inverter case.
 
 ## Usage
 
 ```bash
+aipe-thermal self-test                                                # is the installation working? needs no file
 aipe-thermal system --input examples/system/inverter-100kw.json      # positions + loss profiles -> Tj mean, peak, ripple
 aipe-thermal system --input examples/system/dab-10kw-set.json        # two operating points: sizing member, weighted means
 aipe-thermal cooling-compare --input examples/dab-10kw/cooling-compare-secondary.json --no-electrothermal
@@ -45,7 +47,7 @@ aipe-thermal heatsink-pareto --input examples/dab-10kw/stage-a-forced-secondary.
 aipe-thermal network --input examples/dab-10kw/network-ti-reference.json
 aipe-thermal electrothermal --input examples/dab-10kw/electrothermal-primary-ti-reference.json
 aipe-thermal inverter-case --output out/                              # 100 kW inverter, placeholder devices
-aipe-thermal dab-case --quick --output out/                           # 10 kW DAB case
+aipe-thermal dab-case --output out/                                   # 10 kW DAB case, about 10 s (--full: about 7 min)
 ```
 
 ```python
@@ -62,7 +64,7 @@ print(device["t_j_C"], device["ripple"]["tj_peak_C"], device["ripple"]["ripple_p
 
 ## Project Information
 
-- Version: 0.3.0 (heat-sink correlation model 1.0.0, see CHANGELOG.md)
+- Version: 0.3.1 (heat-sink correlation model 1.0.0, see CHANGELOG.md)
 - Status: Prototype
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs

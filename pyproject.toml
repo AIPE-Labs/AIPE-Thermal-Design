@@ -28,8 +28,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-core = ["aipe-core @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.0"]
-dev = ["pytest>=7.0", "pyyaml>=6.0", "aipe-core[validation] @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.0"]
+core = ["aipe-core @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.1"]
+dev = ["pytest>=7.0", "pyyaml>=6.0", "aipe-core[validation] @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.1"]
 plot = ["matplotlib>=3.7"]
 
 [project.scripts]
@@ -41,9 +41,6 @@ Changelog = "https://github.com/AIPE-Labs/AIPE-Thermal-Design/blob/main/CHANGELO
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.setuptools.package-data]
-aipe_thermal = ["cases/data/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "aipe_thermal._version.__version__"}

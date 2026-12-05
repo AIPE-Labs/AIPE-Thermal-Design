@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """100 kW three-phase two-level inverter on a liquid cold plate: the second worked case of ``aipe_thermal.system``.
 
-Input: the AIPE-Core 0.2.0 example ``examples/inverter-100kw/component-stress.json`` (shipped unchanged as package data,
-``aipe_thermal/cases/data/inverter-100kw.component-stress.json``): six switch positions in one group,
+Input: the AIPE-Core example ``inverter-100kw/component-stress`` (shipped inside the ``aipe-core`` package from
+0.2.1 on and read from there; ``aipe_thermal`` keeps no copy): six switch positions in one group,
 800 V DC link, 400 V / 50 Hz, 100 kW at power factor 0.9, 10.05 kHz sine-triangle PWM, ideal switches.
 
 EVERY device and cooling number in this module is a PLACEHOLDER chosen to exercise the code path
@@ -24,11 +24,11 @@ from typing import Any, Callable
 
 from aipe_thermal import network as net
 from aipe_thermal.cooling import LiquidColdPlateOption
-from aipe_thermal.stress import PartThermal, device_loss_from_stress, load_component_stress, positions_from_stress
+from aipe_thermal.stress import PartThermal, device_loss_from_stress, example_path, load_component_stress, positions_from_stress
 from aipe_thermal.system import evaluate_system
 from aipe_thermal.units import T0_K
 
-DOCUMENT = Path(__file__).resolve().parent / "data" / "inverter-100kw.component-stress.json"
+EXAMPLE = "inverter-100kw/component-stress"  # name of the document among the examples shipped with AIPE-Core
 T_AMBIENT_C = 40.0
 N_PARALLEL = 2
 WINDOWS = 48  # loss-profile windows per 20 ms period (0.42 ms each, about four switching periods)
@@ -80,7 +80,7 @@ PART = PartThermal(r_jc=0.25, r_cs=0.05, footprint_area_m2=0.040 * 0.030, n_para
                    zth_jc=ZTH_JC, note="placeholder 1200 V SiC device, two in parallel per position")
 
 ASSUMPTIONS = [
-    "Stress: AIPE-Core 0.2.0 example document (ideal switches, no dead time, stiff DC link); see its provenance block.",
+    "Stress: AIPE-Core example document (ideal switches, no dead time, stiff DC link); see its provenance block.",
     f"Each of the six positions is realised by {N_PARALLEL} equal devices that share current and loss equally.",
     "PLACEHOLDER device: R_DS(on) 8 mOhm at 25 degC and 12.8 mOhm at 175 degC (linear), conducting in both directions "
     "with the gate on; E_on 6 mJ, E_off 3 mJ, E_rr 0.5 mJ at 600 V / 200 A, linear in voltage and current, +0.2 %/K; "
@@ -113,7 +113,7 @@ def positions(document: Any, windows: int | None = WINDOWS) -> list[Any]:
 def run_inverter_case(document_path: str | Path | None = None, output_dir: str | Path | None = None,
                       keep_traces: bool = False) -> dict[str, Any]:
     """Evaluate the inverter on the cold plate and compare the mean with the 50 Hz ripple."""
-    path = Path(document_path) if document_path is not None else DOCUMENT
+    path = Path(document_path) if document_path is not None else Path(example_path(EXAMPLE))
     document = load_component_stress(path, validate=False)
     cooling = {slot.group or slot.id: cold_plate() for slot, _ in document.switches()}
     system = evaluate_system(positions(document), cooling, T_AMBIENT_C, keep_traces=keep_traces)
@@ -123,7 +123,7 @@ def run_inverter_case(document_path: str | Path | None = None, output_dir: str |
     result = {"schema": "aipe-inverter-thermal-case/0.1",
               "case": "100 kW three-phase two-level inverter, 800 V DC, 400 V / 50 Hz, 10.05 kHz; placeholder devices and cold plate",
               "source_document": {"id": document.id, "topology_label": document.topology, "file": path.name,
-                                  "origin": "AIPE-Core v0.2.0 examples/inverter-100kw/component-stress.json"},
+                                  "origin": "caller-supplied document" if document_path is not None else f"AIPE-Core shipped example {EXAMPLE}"},
               "assumptions": ASSUMPTIONS,
               "headline": {
                   "loss_per_device_W": hottest["losses_W"], "devices": len(rows), "total_loss_W": system["summary"]["total_loss_W"],
@@ -144,4 +144,4 @@ def run_inverter_case(document_path: str | Path | None = None, output_dir: str |
     return result
 
 
-__all__ = ["DOCUMENT", "ASSUMPTIONS", "PlaceholderSwitch", "SWITCH", "PART", "ZTH_JC", "cold_plate", "positions", "run_inverter_case"]
+__all__ = ["EXAMPLE", "ASSUMPTIONS", "PlaceholderSwitch", "SWITCH", "PART", "ZTH_JC", "cold_plate", "positions", "run_inverter_case"]

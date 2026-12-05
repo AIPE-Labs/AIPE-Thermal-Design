@@ -1,10 +1,10 @@
-# Validation of `aipe_thermal` 0.3.0
+# Validation of `aipe_thermal` 0.3.1
 
 "Validated" here means: analytic limit checks of every correlation, migrated unit tests, and regression against
 numbers recorded by earlier AIPE runs. No CFD, FEM or measured value backs any heat-sink, cold-plate or device
 temperature; Stage B (FEM/CFD) is flagged, not performed.
 
-## Test suite (`python -m pytest`, 107 tests, about 40 s)
+## Test suite (`python -m pytest`, 112 tests, about 40 s)
 
 | File | Tests | Origin | What it checks |
 | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ temperature; Stage B (FEM/CFD) is flagged, not performed.
 | `tests/test_regression_recorded.py` | 11 | new | see the table below |
 | `tests/test_manifest.py` | 5 | new | `aipe.yaml` identity, capabilities, evidence/documentation files, README version and licence statements; the README and AGENTS.md code and JSON snippets run as written |
 | `tests/test_system.py` | 19 | new in 0.3.0 | see "System evaluation" below |
+| `tests/test_selftest.py` | 5 | new in 0.3.1 | `aipe-thermal self-test` passes, reports expected and obtained per check and fails with exit 1 when a value is wrong or a check raises; `dab-case` is quick by default, `--full` selects the long settings, progress goes to stderr |
 | `tests/test_release_tooling.py` | 3 | new in 0.3.0 | changelog-section extraction used by the release workflow |
 
 Run a subset without the 20 s seeded Stage A reproduction with `python -m pytest -m "not slow"`.
@@ -83,7 +84,7 @@ where the executed simulation had 9.67 A and 19.75 A; the model is the same.
 `python -m aipe_thermal heatsink-front --quick`, `examples/dab_10kw_cooling.py --quick`),
 `aipe-thermal system` on both examples and `aipe-thermal inverter-case`, and a `manifest` job that validates
 `aipe.yaml` together with the AIPE-Core manifest using the AIPE-Registry validator (`scripts/validate.py`). The `dev`
-extra installs AIPE-Core 0.2.0 from its tag. `.github/workflows/release.yml` runs after `tests` succeeds on `main`
+extra installs AIPE-Core 0.2.1 from its tag; CI also runs `aipe-thermal self-test` and the default `aipe-thermal dab-case`. `.github/workflows/release.yml` runs after `tests` succeeds on `main`
 and publishes `v<version>` when that tag does not exist and `CHANGELOG.md` has a section for the version. Dependencies are pinned by lower bound only (numpy >= 1.24, scipy >= 1.10); a scipy
 release that changes the differential-evolution random stream would surface as a failure of the slow Stage A
 reproduction test, which is intended.
