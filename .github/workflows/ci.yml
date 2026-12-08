@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: AIPE-Labs/AIPE-Registry
-          ref: v0.3.0
+          ref: v0.3.1
           path: registry
       - uses: actions/checkout@v4
         with:
@@ -72,19 +72,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: "Validate the capability manifest (this manifest, its aipe.core dependency and the capabilities its tasks name as next steps)"
+      - name: "Validate the capability manifest (explicit set: this manifest plus its aipe.core dependency)"
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r registry/requirements-dev.txt   # jsonschema[format] is required for the URI format checks
           cd registry/scripts
-          # The next-step manifests come from the Registry's pinned snapshots. They are there only so that the ids
-          # resolve: a snapshot has no repository files beside it, so diagnostics about those manifests are not ours.
-          python validate.py ../../thermal/aipe.yaml ../../core/aipe.yaml \
-            ../sources/snapshots/aipe.cad-agent.yaml ../sources/snapshots/aipe.field-simulation.yaml > ../../diagnostics.json || true
-          python - <<'PY'
-          import json, sys
-          report = json.load(open("../../diagnostics.json"))
-          ours = [d for d in report["diagnostics"] if d["id"] in ("aipe.thermal-design", "aipe.core")]
-          print(json.dumps({"manifest_count": report["manifest_count"], "diagnostics": ours}, indent=2))
-          sys.exit(1 if ours or report["manifest_count"] != 4 else 0)
-          PY
+          python validate.py ../../thermal/aipe.yaml ../../core/aipe.yaml
