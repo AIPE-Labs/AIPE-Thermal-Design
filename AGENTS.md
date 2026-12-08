@@ -4,7 +4,7 @@ Entry point for AI agents and scripts. Each calculation is one command: a JSON f
 files under `examples/` are complete, runnable inputs; copy one and change the values.
 
 ```bash
-pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.1"   # numpy, scipy; [core] adds aipe-core 0.2.1
+pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.2"   # numpy, scipy; [core] adds aipe-core 0.2.x from PyPI
 aipe-thermal self-test        # exit 0: the installation computes the package's reference values (under 2 s, no file needed)
 aipe-thermal inverter-case    # a first result without any input file (0.4 s; placeholder devices)
 ```

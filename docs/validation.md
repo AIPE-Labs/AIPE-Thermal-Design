@@ -1,4 +1,4 @@
-# Validation of `aipe_thermal` 0.3.1
+# Validation of `aipe_thermal` 0.3.2
 
 "Validated" here means: analytic limit checks of every correlation, migrated unit tests, and regression against
 numbers recorded by earlier AIPE runs. No CFD, FEM or measured value backs any heat-sink, cold-plate or device
@@ -84,7 +84,7 @@ where the executed simulation had 9.67 A and 19.75 A; the model is the same.
 `python -m aipe_thermal heatsink-front --quick`, `examples/dab_10kw_cooling.py --quick`),
 `aipe-thermal system` on both examples and `aipe-thermal inverter-case`, and a `manifest` job that validates
 `aipe.yaml` together with the AIPE-Core manifest using the AIPE-Registry validator (`scripts/validate.py`). The `dev`
-extra installs AIPE-Core 0.2.1 from its tag; CI also runs `aipe-thermal self-test` and the default `aipe-thermal dab-case`. `.github/workflows/release.yml` runs after `tests` succeeds on `main`
+extra installs AIPE-Core 0.2.x from PyPI; the manifest job validates `aipe.yaml` with AIPE-Registry v0.3.0; CI also runs `aipe-thermal self-test` and the default `aipe-thermal dab-case`. `.github/workflows/release.yml` runs after `tests` succeeds on `main`
 and publishes `v<version>` when that tag does not exist and `CHANGELOG.md` has a section for the version. Dependencies are pinned by lower bound only (numpy >= 1.24, scipy >= 1.10); a scipy
 release that changes the differential-evolution random stream would surface as a failure of the slow Stage A
 reproduction test, which is intended.

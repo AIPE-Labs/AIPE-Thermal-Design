@@ -93,9 +93,30 @@ documentation:
   - docs/validation.md
   - docs/high-power.md
   - CHANGELOG.md
+quickstart:
+  install: 'python -m pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.2"'
+  requires: ['python>=3.10', 'git (the package is installed from its GitHub tag; numpy, scipy and aipe-core come from PyPI)']
+  self_test: aipe-thermal self-test
+  first_command: aipe-thermal inverter-case
+  entry_points:
+    - {kind: documentation, url: 'https://github.com/AIPE-Labs/AIPE-Thermal-Design/blob/main/AGENTS.md'}
+tasks:
+  - task: Find the junction, case and sink temperatures of a converter's switch positions for given losses and cooling
+    capability: thermal-system-evaluation
+    next: [aipe.field-simulation]
+  - task: Check the junction-temperature ripple at the fundamental frequency from a loss profile (inverter switches)
+    capability: junction-temperature-ripple
+  - task: Close the electrothermal loop when device losses depend on junction temperature
+    capability: electrothermal-iteration
+  - task: Compare natural convection, forced air and a liquid cold plate for the same devices
+    capability: cooling-concept-comparison
+    next: [aipe.cad-agent, aipe.field-simulation]
+  - task: Size a plate-fin heat sink (natural or forced air) for a loss budget and a junction-temperature limit
+    capability: heatsink-stage-a-screening
+    next: [aipe.cad-agent, aipe.field-simulation]
 extensions:
   aipe.thermal-design:
-    package: aipe-thermal 0.3.1
+    package: aipe-thermal 0.3.2
     python_package: aipe_thermal
     cli: aipe-thermal
     python: '>=3.10'

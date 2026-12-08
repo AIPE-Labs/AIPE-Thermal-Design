@@ -62,6 +62,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: AIPE-Labs/AIPE-Registry
+          ref: v0.3.0
           path: registry
       - uses: actions/checkout@v4
         with:

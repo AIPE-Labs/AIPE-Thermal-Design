@@ -32,8 +32,8 @@ def _aipe_core() -> Any:
     try:
         import aipe_core
     except ImportError as exc:  # pragma: no cover - exercised only without the extra
-        raise ImportError('aipe_thermal.stress needs AIPE-Core 0.2.x: pip install "aipe-thermal[core]" or '
-                          '"aipe-core @ git+https://github.com/AIPE-Labs/AIPE-Core@v0.2.1"') from exc
+        raise ImportError('aipe_thermal.stress needs AIPE-Core 0.2.x (0.2.1 or later): pip install "aipe-core>=0.2.1,<0.3", '
+                          'or install aipe-thermal with its [core] extra') from exc
     return aipe_core
 
 

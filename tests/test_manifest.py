@@ -76,3 +76,20 @@ def test_readme_and_agents_snippets_run_as_written():
         os.chdir(cwd)
     for command in re.findall(r"^aipe-thermal (\S+)", readme, re.M):
         assert f"`{command}" in agents or f"aipe-thermal {command}" in agents, command
+
+
+def test_quickstart_and_tasks_name_real_commands_and_capabilities(manifest):
+    from aipe_thermal import cli
+
+    quick = manifest["quickstart"]
+    assert f"AIPE-Thermal-Design@v{aipe_thermal.__version__}" in quick["install"] and "\n" not in quick["install"]
+    parser = cli.build_parser()
+    for key in ("self_test", "first_command"):
+        words = quick[key].split()
+        assert words[0] == "aipe-thermal" and parser.parse_args(words[1:]).command == words[1]  # the subcommand exists
+    assert all(entry["url"].startswith("https://") for entry in quick["entry_points"])
+    capabilities = set(manifest["capabilities"])
+    for task in manifest["tasks"]:
+        assert task["capability"] in capabilities and 8 <= len(task["task"]) <= 160 and "|" not in task["task"]
+        assert manifest["id"] not in task.get("next", [])
+    assert len({task["task"] for task in manifest["tasks"]}) == len(manifest["tasks"])
