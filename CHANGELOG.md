@@ -40,7 +40,9 @@ changes.
 
 - The `core` and `dev` extras take AIPE-Core from PyPI (`aipe-core>=0.2.1,<0.3`) instead of its Git tag, so the
   install needs GitHub only for this package.
-- The CI manifest job validates against AIPE-Registry v0.3.0 (was: its `main`).
+- The CI manifest job validates against AIPE-Registry v0.3.0 (was: its `main`), together with the Registry's snapshots of the
+  capabilities that the tasks name as next steps, so that those ids resolve; only diagnostics about this manifest and
+  the Core manifest decide the result.
 
 ## 0.3.1 -- 2026-12-04 (distribution `aipe-thermal`)
 
