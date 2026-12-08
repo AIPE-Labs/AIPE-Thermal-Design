@@ -4,7 +4,7 @@
 numbers recorded by earlier AIPE runs. No CFD, FEM or measured value backs any heat-sink, cold-plate or device
 temperature; Stage B (FEM/CFD) is flagged, not performed.
 
-## Test suite (`python -m pytest`, 112 tests, about 40 s)
+## Test suite (`python -m pytest`, 113 tests, about 40 s)
 
 | File | Tests | Origin | What it checks |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ temperature; Stage B (FEM/CFD) is flagged, not performed.
 | `tests/test_cli.py` | 9 | 4 migrated + 5 new | network / electrothermal / cooling-compare / heatsink-pareto / dab-case commands, error exit codes, `python -m aipe_thermal` with kelvin inputs and `--version`, console-script registration, unit-mix rejection, `heatsink-front`, missing-key message |
 | `tests/test_units.py` | 6 | new | conversions, Celsius-vs-kelvin plausibility, mapping reader (`_C` or `_K`, not both), flow hints (L/min, CFM), conventions applied by every dataclass |
 | `tests/test_regression_recorded.py` | 11 | new | see the table below |
-| `tests/test_manifest.py` | 5 | new | `aipe.yaml` identity, capabilities, evidence/documentation files, README version and licence statements; the README and AGENTS.md code and JSON snippets run as written |
+| `tests/test_manifest.py` | 6 | new | `aipe.yaml` identity, capabilities, evidence/documentation files, README version and licence statements; the README and AGENTS.md code and JSON snippets run as written |
 | `tests/test_system.py` | 19 | new in 0.3.0 | see "System evaluation" below |
 | `tests/test_selftest.py` | 5 | new in 0.3.1 | `aipe-thermal self-test` passes, reports expected and obtained per check and fails with exit 1 when a value is wrong or a check raises; `dab-case` is quick by default, `--full` selects the long settings, progress goes to stderr |
 | `tests/test_release_tooling.py` | 3 | new in 0.3.0 | changelog-section extraction used by the release workflow |

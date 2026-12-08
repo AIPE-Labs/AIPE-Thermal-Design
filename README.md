@@ -31,7 +31,7 @@ pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-
 git clone https://github.com/AIPE-Labs/AIPE-Thermal-Design.git && cd AIPE-Thermal-Design
 pip install -e ".[dev]"      # Python >= 3.10; numpy, scipy; dev adds pytest, pyyaml and aipe-core 0.2.x from PyPI
 aipe-thermal self-test       # four checks against stored values, under 2 s
-python -m pytest             # 112 tests, about 40 s
+python -m pytest             # 113 tests, about 40 s
 ```
 
 The `core` extra (`aipe-core>=0.2.1,<0.3`, from PyPI) is needed only for `aipe_thermal.stress` and the inverter case.
