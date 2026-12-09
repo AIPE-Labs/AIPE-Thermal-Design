@@ -18,6 +18,32 @@ correlation model derives from the research script `HS_main.py` ("Heat Sink Opti
 commit f9ae29a), which the author published under CC BY 4.0 from November 2025; revisions of this repository before
 the relicensing commit remain available under the terms they were published with.
 
+## 0.3.2 -- 2026-12-07 (distribution `aipe-thermal`)
+
+Manifest and packaging only: how to start, for the AIPE-Registry 0.3.0 task index. No code path, result or number
+changes.
+
+### Added
+
+- `aipe.yaml` `quickstart`: the one-line install (`aipe-thermal[core]` from this repository's tag), what the install
+  cannot bring (Python 3.10 or later, git), `self_test: aipe-thermal self-test`, `first_command: aipe-thermal
+  inverter-case`, and AGENTS.md as the documentation entry point. Each command was run in a fresh virtual
+  environment from an empty directory before it was declared. The install line includes the `core` extra so that
+  the first command (the inverter case, which shows the 50 Hz ripple) works; the extra adds one pure-Python package
+  without dependencies.
+- `aipe.yaml` `tasks`: five tasks in the words a user would use (junction temperatures of switch positions, ripple at
+  the fundamental frequency, electrothermal loop, cooling-concept comparison, heat-sink sizing), each mapped to one of
+  the manifest's capabilities, with the usual next step (`aipe.cad-agent` for the geometry of a sized sink,
+  `aipe.field-simulation` for its verification).
+
+### Changed
+
+- The `core` and `dev` extras take AIPE-Core from PyPI (`aipe-core>=0.2.1,<0.3`) instead of its Git tag, so the
+  install needs GitHub only for this package.
+- The CI manifest job validates against AIPE-Registry v0.3.1 (was: its `main`). 0.3.1 is the first Registry release
+  whose validator accepts a task's `next` id that the pinned Registry indexes without the manifest being in the
+  validated set.
+
 ## 0.3.1 -- 2026-12-04 (distribution `aipe-thermal`)
 
 First-contact fixes. No model, result schema or number of an existing function changes.

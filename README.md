@@ -26,15 +26,15 @@ Every result is a correlation estimate with its validity recorded, never a CFD, 
 ## Installation
 
 ```bash
-pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.1"
+pip install "aipe-thermal[core] @ git+https://github.com/AIPE-Labs/AIPE-Thermal-Design@v0.3.2"
 # or, to work on it:
 git clone https://github.com/AIPE-Labs/AIPE-Thermal-Design.git && cd AIPE-Thermal-Design
-pip install -e ".[dev]"      # Python >= 3.10; numpy, scipy; dev adds pytest, pyyaml and aipe-core 0.2.1
+pip install -e ".[dev]"      # Python >= 3.10; numpy, scipy; dev adds pytest, pyyaml and aipe-core 0.2.x from PyPI
 aipe-thermal self-test       # four checks against stored values, under 2 s
-python -m pytest             # 112 tests, about 40 s
+python -m pytest             # 113 tests, about 40 s
 ```
 
-The `core` extra (AIPE-Core 0.2.1) is needed only for `aipe_thermal.stress` and the inverter case.
+The `core` extra (`aipe-core>=0.2.1,<0.3`, from PyPI) is needed only for `aipe_thermal.stress` and the inverter case.
 
 ## Usage
 
@@ -64,7 +64,7 @@ print(device["t_j_C"], device["ripple"]["tj_peak_C"], device["ripple"]["ripple_p
 
 ## Project Information
 
-- Version: 0.3.1 (heat-sink correlation model 1.0.0, see CHANGELOG.md)
+- Version: 0.3.2 (heat-sink correlation model 1.0.0, see CHANGELOG.md)
 - Status: Prototype
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
